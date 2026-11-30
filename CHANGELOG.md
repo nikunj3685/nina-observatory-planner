@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.2.0
+
+The plugin page and the documentation. No change to how the planner runs.
+
+- **New plugin page text and screenshots.** The long description now covers the three run modes (Run with safety, Run with dome, Manual), the four stages and the safety rules, and has a Support paragraph. The main screenshot is the current Targets tab (the old one still showed the Gain column) and the second screenshot is the Sequence tab.
+- **Support.** Issues link and email in the plugin description and in a new Support section of the README, with a note on which logs to attach.
+- **README screenshots.** Targets, Sequence, Options, Getting started and Planning tools.
+- Includes everything in 1.1.1.0, including the fix for a device that throws while the run is being cancelled (a roof driver without AbortSlew no longer ends the night with "Stopped with an error").
+
 ## 1.1.1.0
 
 Hardware-safety fixes from the review of the plugin-list submission.

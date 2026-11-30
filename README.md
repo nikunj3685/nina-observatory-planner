@@ -32,6 +32,28 @@ The four stages of the night are ordinary Advanced Sequencer instruction sets yo
 - Colour cameras (no filter wheel) and NINA's Manual Filter Wheel (the run pauses for a filter change instead of blocking); a camera rotator also without plate solving; a flat panel's cover and light are set for light, flat and dark frames
 - Per-profile target lists, workflows and options; the last workflow is reopened at startup and shown in the Advanced Sequencer; optional auto-start when NINA starts
 
+## Screenshots
+
+**Targets:** the target list, the exposure rows and their progress.
+
+![Targets tab](docs/images/screenshot-targets.png)
+
+**Sequence:** the four stages of the night, each an Advanced Sequencer instruction set you can edit.
+
+![Sequence tab with the four stages](docs/images/screenshot-stages.png)
+
+**Options:** run mode, weather, what happens when it turns unsafe, and more.
+
+![Options tab](docs/images/screenshot-options.png)
+
+**Getting started:** the in-app guide, step by step.
+
+![The in-app Getting started guide](docs/images/screenshot-getting-started.png)
+
+**Planning tools:** the 24-hour chart for a target, with its start and end times.
+
+![Planning tools chart](docs/images/screenshot-planning-tools.png)
+
 ## Requirements
 
 - N.I.N.A. 3.2.0.9001 or later (Windows, .NET 8)
@@ -79,3 +101,12 @@ See [CHANGELOG.md](CHANGELOG.md). How a release is built and submitted to N.I.N.
 ## License
 
 [Mozilla Public License 2.0](LICENSE)
+
+## Support
+
+Questions, bug reports and ideas are welcome:
+
+- Open an issue: https://github.com/nikunj3685/nina-observatory-planner/issues
+- Email: nikunj3685@gmail.com
+
+When reporting a problem, please attach the N.I.N.A. log (`%localappdata%\NINA\Logs`) and the planner log from the night.
