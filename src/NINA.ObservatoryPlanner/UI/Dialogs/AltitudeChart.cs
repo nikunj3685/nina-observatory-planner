@@ -19,6 +19,8 @@ namespace NINA.ObservatoryPlanner.UI.Dialogs {
         private static readonly Brush Label = Frozen(Color.FromRgb(0xC9, 0xCE, 0xD4));
         private static readonly Brush Curve = Frozen(Color.FromRgb(0xFF, 0x8C, 0x1A));
         private static readonly Brush Horizon = Frozen(Color.FromRgb(0xF2, 0xE3, 0x00));
+        private static readonly Brush GroundFill = Frozen(Color.FromArgb(0xB0, 0x8B, 0x5A, 0x2B));
+        private static readonly Brush GroundLine = Frozen(Color.FromRgb(0xE6, 0xB8, 0x7A));
         private static readonly Brush Block = Frozen(Color.FromArgb(0x38, 0x57, 0xB9, 0x7C));
         private static readonly Brush NowBrush = Frozen(Color.FromRgb(0xFF, 0x3B, 0x30));
 
@@ -28,6 +30,9 @@ namespace NINA.ObservatoryPlanner.UI.Dialogs {
         public bool HideNow { get; set; }
         public bool HideBlock { get; set; }
         public double HorizonAltitude { get; set; } = 5;
+        /// <summary>The profile's custom horizon (altitude at an azimuth), or null. Drawn as the target's compass direction passes through it.</summary>
+        public Func<double, double> CustomHorizon { get; set; }
+        public bool HideCustomHorizon { get; set; }
         public DateTime? Cursor_ { get; private set; }
 
         /// <summary>(isStart, local time) when the user clicks: left = start, right = end.</summary>
@@ -112,6 +117,30 @@ namespace NINA.ObservatoryPlanner.UI.Dialogs {
             dc.DrawLine(new Pen(Horizon, 3), new Point(x0, Y(HorizonAltitude)), new Point(x1, Y(HorizonAltitude)));
 
             if (t == null) { return; }
+
+            // custom horizon: for each moment, the horizon altitude in the direction the target is in then
+            if (CustomHorizon != null && !HideCustomHorizon) {
+                var ground = new StreamGeometry();
+                var edge = new StreamGeometry();
+                using (var g = ground.Open())
+                using (var l = edge.Open()) {
+                    g.BeginFigure(new Point(x0, yBottom), true, true);
+                    for (var x = x0; x <= x1; x += 2) {
+                        var when = T(x);
+                        var limit = Math.Max(0, Math.Min(90, CustomHorizon(Night.Azimuth(t.RaHours, t.DecDegrees, when))));
+                        var p = new Point(x, Y(limit));
+                        g.LineTo(p, true, false);
+                        if (x == x0) { l.BeginFigure(p, false, false); } else { l.LineTo(p, true, false); }
+                    }
+                    g.LineTo(new Point(x1, yBottom), true, false);
+                }
+                ground.Freeze();
+                edge.Freeze();
+                dc.PushClip(new RectangleGeometry(new Rect(x0, yTop, x1 - x0, yBottom - yTop)));
+                dc.DrawGeometry(GroundFill, null, ground);
+                dc.DrawGeometry(null, new Pen(GroundLine, 2), edge);
+                dc.Pop();
+            }
 
             // altitude curve
             dc.PushClip(new RectangleGeometry(new Rect(x0, yTop, x1 - x0, yBottom - yTop)));

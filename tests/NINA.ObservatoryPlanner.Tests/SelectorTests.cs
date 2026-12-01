@@ -152,6 +152,54 @@ namespace NINA.ObservatoryPlanner.Tests {
             s.IsOpenAt(t, TestData.Night(22)).Should().BeTrue("high in the sky at 22:00");
             s.IsOpenAt(t, TestData.Night(5)).Should().BeFalse("below 39° and setting before dawn");
         }
+
+        private static PlannerTarget SettingTarget() {
+            var t = TestData.Circumpolar("IC 443");
+            t.RaHours = 22; t.DecDegrees = 22.79; // 65° at 23:00, setting through 41° near 02:00 and 28° at 03:00
+            return t;
+        }
+
+        [Test]
+        public void A_window_that_ended_the_evening_before_stays_closed_in_the_early_morning() {
+            // the log of 1 Dec: Start 21:51 and End 22:00 had passed; at 05:08 the target was still at 41° and setting, which an altitude
+            // check read as "above the start altitude, so start"
+            var s = TestData.Selector();
+            var t = SettingTarget();
+            t.Start = new TimeConstraint { Enabled = true, By = ConstraintBy.Altitude, Altitude = 39.9 };
+            t.End = new TimeConstraint { Enabled = true, By = ConstraintBy.Altitude, Altitude = 41.4 };
+            var early = TestData.Night(3);
+            s.Altitude(t, early).Should().BeGreaterThan(0);
+            s.IsOpenAt(t, early).Should().BeFalse("its end time tonight (when it set through 41.4°) has passed");
+            s.WhyClosed(t, early).Should().Contain("window ended");
+
+            var byTime = SettingTarget();
+            byTime.Start = new TimeConstraint { Enabled = true, By = ConstraintBy.Time, Time = new TimeSpan(21, 51, 0) };
+            byTime.End = new TimeConstraint { Enabled = true, By = ConstraintBy.Time, Time = new TimeSpan(22, 0, 0) };
+            s.IsOpenAt(byTime, early).Should().BeFalse();
+        }
+
+        [Test]
+        public void A_start_altitude_that_was_reached_earlier_tonight_stays_started_while_the_target_sets() {
+            var s = TestData.Selector();
+            var t = SettingTarget();
+            t.Start = new TimeConstraint { Enabled = true, By = ConstraintBy.Altitude, Altitude = 60 };
+            s.IsOpenAt(t, TestData.Night(20, 0)).Should().BeFalse("it has not reached 60° yet");
+            s.IsOpenAt(t, TestData.Night(1)).Should().BeTrue("it passed 60° while rising: the start time is behind us, whatever it reads now");
+        }
+
+        [Test]
+        public void Only_the_switched_on_constraints_apply() {
+            var s = TestData.Selector();
+            var t = SettingTarget();
+            t.Start = new TimeConstraint { Enabled = true, By = ConstraintBy.Time, Time = new TimeSpan(21, 51, 0) };
+            t.End = new TimeConstraint { Enabled = false, By = ConstraintBy.Time, Time = new TimeSpan(22, 0, 0) };
+            s.IsOpenAt(t, TestData.Night(22, 30)).Should().BeTrue("only the start is set: open after it, no end");
+
+            t.Start.Enabled = false;
+            t.End.Enabled = true;
+            s.IsOpenAt(t, TestData.Night(21, 0)).Should().BeTrue("only the end is set: open until it");
+            s.IsOpenAt(t, TestData.Night(22, 30)).Should().BeFalse();
+        }
     }
 
     [TestFixture]

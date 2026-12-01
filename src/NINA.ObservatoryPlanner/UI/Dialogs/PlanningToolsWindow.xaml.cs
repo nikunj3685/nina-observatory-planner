@@ -19,6 +19,8 @@ namespace NINA.ObservatoryPlanner.UI.Dialogs {
             var n = vm.Night;
             chart.Night = n;
             chart.Target = vm.Preview();
+            chart.CustomHorizon = vm.CustomHorizon;
+            hideCustomHorizon.Visibility = chart.CustomHorizon == null ? Visibility.Collapsed : Visibility.Visible;
             chart.Picked += (isStart, t) => {
                 (isStart ? vm.Start : vm.End).SetTime(t);
                 chart.Target = vm.Preview();
@@ -47,7 +49,8 @@ namespace NINA.ObservatoryPlanner.UI.Dialogs {
             moon.Illumination = n.MoonIllumination;
             moon.Waxing = n.MoonWaxing;
             siteLine.Text = $"Tonight, {n.NightStart:yyyy-MM-dd} · Site {vm.Site.LatitudeDeg:0.00}°, {vm.Site.LongitudeDeg:0.00}° from your NINA profile. " +
-                "Dusk and dawn are astronomical (Sun 18° below the horizon). Green band: when this target will be imaged.";
+                "Dusk and dawn are astronomical (Sun 18° below the horizon). Green band: when this target will be imaged." +
+                (chart.CustomHorizon == null ? "" : " Brown area: your custom horizon from the NINA profile, in the direction the target is in at each time.");
             Refresh();
         }
 
@@ -73,6 +76,7 @@ namespace NINA.ObservatoryPlanner.UI.Dialogs {
             chart.HideDay = hideDay.IsChecked == true;
             chart.HideNow = hideNow.IsChecked == true;
             chart.HideBlock = hideBlock.IsChecked == true;
+            chart.HideCustomHorizon = hideCustomHorizon.IsChecked == true;
             chart.InvalidateVisual();
         }
 

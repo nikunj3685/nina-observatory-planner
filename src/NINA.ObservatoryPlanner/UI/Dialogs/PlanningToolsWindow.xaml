@@ -74,6 +74,7 @@
                         <CheckBox x:Name="hideDay" Margin="0,2" Click="Option_Click" Content="Hide day / night" Style="{DynamicResource OP_Check}" />
                         <CheckBox x:Name="hideNow" Margin="0,2" Click="Option_Click" Content="Hide &quot;now&quot; marker" Style="{DynamicResource OP_Check}" />
                         <CheckBox x:Name="hideBlock" Margin="0,2" Click="Option_Click" Content="Hide capturing block" Style="{DynamicResource OP_Check}" />
+                        <CheckBox x:Name="hideCustomHorizon" Margin="0,2" Click="Option_Click" Content="Hide custom horizon" Visibility="Collapsed" Style="{DynamicResource OP_Check}" />
                         <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
                             <TextBlock Margin="0,0,8,0" VerticalAlignment="Center" Text="Horizon" />
                             <TextBox x:Name="horizon" Width="64" Text="5" TextChanged="Horizon_Changed" />

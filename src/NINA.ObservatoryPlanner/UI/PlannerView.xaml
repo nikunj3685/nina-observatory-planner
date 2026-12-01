@@ -1726,9 +1726,9 @@
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Name and position (RA and Dec, J2000). &quot;Get from&quot; fills them from NINA's Framing Assistant or your planetarium program." />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Slew now / Center now move the telescope there to check the framing (with a warning when the target is low or the mount is parked)." />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• When target starts: slew and center (plate solve), slew only, or don't move (for example for flats)." />
-                                        <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Start at / End at: tick to use a limit. Each has an altitude and a clock time that are linked for tonight: change one and the other follows. The 🔒 chooses which one stays the same on other nights (shaded orange). ⛓ means the target never reaches that altitude tonight, so only the time is used. &quot;tomorrow&quot; means the time is after midnight." />
+                                        <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Start at / End at: tick to use a limit. Each has an altitude and a clock time that are linked for tonight: change one and the other follows. The 🔒 chooses which one stays the same on other nights (shaded orange). ⛓ means the target never reaches that altitude tonight, so only the time is used. The planner always works with the clock time of tonight: an altitude is turned into the time the target reaches it (rising for Start, setting for End), so a window that has passed stays passed after a restart. Only the limits that are ticked count: with just Start the target runs from then on, with just End it runs until then. The word next to the time says which day it is: yesterday, today or tomorrow (after midnight). A night runs from noon to noon, so before noon an evening time means yesterday evening." />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• No start: the target starts as soon as it is safe and it is its turn. No end: it runs until it is unsafe, the night ends or all frames are taken." />
-                                        <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• 📈 Planning tools: tonight's altitude chart. Left-click sets the start time, right-click the end time." />
+                                        <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• 📈 Planning tools: tonight's altitude chart. Left-click sets the start time, right-click the end time. If your NINA profile has a custom horizon (Options, Equipment, Telescope, horizon file), a brown area shows where the target is behind it, in the direction the target is in at each time; &quot;Hide custom horizon&quot; turns it off. The yellow line is the Horizon altitude you type there. The planner does not use the custom horizon to choose targets." />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Rotate camera to: the rotator angle for this target (NINA also accepts the angle + 180°)." />
                                     </StackPanel>
                                 </Expander>
@@ -1914,6 +1914,16 @@
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Target lists, workflows and options are kept per NINA profile in Documents\N.I.N.A\Observatory Planner\Profiles\&lt;profile&gt;, in the folders &quot;Target lists&quot; and &quot;Workflows&quot;." />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• A log of each NINA session (one line per event) is in Documents\N.I.N.A\Observatory Planner\Logs; the planner also writes to NINA's own log." />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Text size (⚙ Options › Display) makes the whole panel larger or smaller. The panel rearranges itself for narrow and wide docks." />
+                                    </StackPanel>
+                                </Expander>
+
+                                <Expander IsExpanded="False" Style="{StaticResource OP_Section}">
+                                    <Expander.Header>
+                                        <TextBlock Style="{StaticResource OP_Heading}" Text="SUPPORT" TextWrapping="Wrap" />
+                                    </Expander.Header>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Questions, bug reports and ideas: open an issue at github.com/nikunj3685/nina-observatory-planner/issues or email nikunj3685@gmail.com." />
+                                        <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• With a problem, please attach NINA's log (%localappdata%\NINA\Logs) and the planner log from that night (Documents\N.I.N.A\Observatory Planner\Logs), and say which run mode you use." />
                                     </StackPanel>
                                 </Expander>
                             </StackPanel>

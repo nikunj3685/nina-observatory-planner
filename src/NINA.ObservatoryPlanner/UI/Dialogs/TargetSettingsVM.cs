@@ -90,7 +90,7 @@ namespace NINA.ObservatoryPlanner.UI.Dialogs {
                 if (broken) { return "altitude not reached tonight: only the time is used"; }
                 var when = NightTime.At(Constraint.Time, owner.Night.Now);
                 var today = owner.Night.Now.Date;
-                return when.Date == today ? "today" : when.Date == today.AddDays(1) ? "tomorrow" : when.ToString("ddd", CultureInfo.CurrentCulture);
+                return when.Date == today ? "today" : when.Date == today.AddDays(1) ? "tomorrow" : when.Date == today.AddDays(-1) ? "yesterday" : when.ToString("dddd", CultureInfo.CurrentCulture);
             }
         }
 
@@ -210,6 +210,7 @@ namespace NINA.ObservatoryPlanner.UI.Dialogs {
         public string Title => IsNew ? "New Target" : "Target Settings";
         public NightPlan Night { get; }
         public Site Site => planner.Site;
+        public Func<double, double> CustomHorizon => planner.CustomHorizon;
         public ConstraintRow Start { get; }
         public ConstraintRow End { get; }
 

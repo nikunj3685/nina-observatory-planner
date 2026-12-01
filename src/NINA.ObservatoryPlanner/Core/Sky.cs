@@ -29,6 +29,16 @@ namespace NINA.ObservatoryPlanner.Core {
             return Math.Asin(Math.Sin(lat) * Math.Sin(dec) + Math.Cos(lat) * Math.Cos(dec) * Math.Cos(ha)) / D2R;
         }
 
+        /// <summary>Azimuth in degrees of an object at J2000 RA/Dec: 0 = north, 90 = east, 180 = south (the way NINA's custom horizon is defined).</summary>
+        public static double Azimuth(double raHours, double decDeg, Site site, DateTime utc) {
+            var ha = (GmstDegrees(utc) + site.LongitudeDeg - raHours * 15.0) * D2R;
+            var lat = site.LatitudeDeg * D2R;
+            var dec = decDeg * D2R;
+            var y = -Math.Cos(dec) * Math.Sin(ha);
+            var x = Math.Sin(dec) * Math.Cos(lat) - Math.Cos(dec) * Math.Cos(ha) * Math.Sin(lat);
+            return Normalize(Math.Atan2(y, x) / D2R);
+        }
+
         public static (double RaDeg, double DecDeg) Sun(DateTime utc) {
             var d = JulianDate(utc) - 2451545.0;
             var g = Normalize(357.529 + 0.98560028 * d) * D2R;

@@ -21,7 +21,7 @@ The four stages of the night are ordinary Advanced Sequencer instruction sets yo
 
 - Target list with simple states (▶ imaging, ‖ paused, ■ stopped, ✔ complete), rotation (also from the Framing Assistant), exposure rows (Light, Dark, Bias, Flat) with priority and repeat, progress saved after every frame
 - Target Settings with Slew now / Center now (collision warning for low targets, unparks a parked mount), from Framing Assistant or planetarium; start / end by altitude or clock time, SGP style: one lock picks which stays constant, editing one updates the other at once
-- Planning tools: 24-hour altitude chart for tonight; click to set the start, right-click to set the end
+- Planning tools: 24-hour altitude chart for tonight; click to set the start, right-click to set the end; your NINA profile's custom horizon is drawn as a brown area (in the direction the target is in at each time)
 - One Pause for the whole run (Pause now / after this step), then Start sequence: continues an interrupted 1 Begin, restarts guiding or runs 2 Start of target again as needed
 - Weather: 4 End on unsafe, or close up and wait (park, close the dome, keep the camera cold) until a time limit or a chosen dawn; a Night setting (NINA's twilight names, can be turned off) keeps imaging out of daylight
 - Guiding: autofocus after 1 Begin and on filter change (planner trigger), guide star lost handling, guiding error check in pixels
@@ -50,7 +50,7 @@ The four stages of the night are ordinary Advanced Sequencer instruction sets yo
 
 ![The in-app Getting started guide](docs/images/screenshot-getting-started.png)
 
-**Planning tools:** the 24-hour chart for a target, with its start and end times.
+**Planning tools:** the 24-hour chart for a target, with its start and end times (and your custom horizon, when the NINA profile has one).
 
 ![Planning tools chart](docs/images/screenshot-planning-tools.png)
 

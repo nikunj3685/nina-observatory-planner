@@ -239,6 +239,14 @@ namespace NINA.ObservatoryPlanner.Nina {
             ActiveContainerChanged?.Invoke(this, EventArgs.Empty);
         }
 
+        /// <summary>The custom horizon imported in the NINA profile as "altitude of the horizon at an azimuth", or null when there is none.</summary>
+        public Func<double, double> CustomHorizon {
+            get {
+                var horizon = Nina?.Profile?.ActiveProfile?.AstrometrySettings?.Horizon;
+                return horizon == null || horizon.GetMaxAltitude() <= 0 ? null : azimuth => horizon.GetAltitude(azimuth);
+            }
+        }
+
         public Site Site {
             get {
                 var a = Nina?.Profile?.ActiveProfile?.AstrometrySettings;

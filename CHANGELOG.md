@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.3.0
+
+- **Custom horizon in the Planning tools.** If the NINA profile has a custom horizon, the altitude chart shows it as a brown area: for each time of the night it uses the horizon in the direction the target is in then, so you see when a target is behind trees or a building. A "Hide custom horizon" checkbox appears when there is one; without a horizon file nothing changes. The planner does not use the custom horizon to choose targets.
+- **Start at / End at are judged by clock time.** An altitude limit is turned into the time tonight when the target reaches it (rising for Start, setting for End), and the planner compares only times. Before, the live altitude was compared, so a window that had ended the evening before could look open again in the early morning (the target was at the same altitude, setting) and the planner reopened the dome and slewed for nothing. Only the limits that are ticked apply: Start only runs from then on, End only runs until then. A target that never reaches the altitude tonight still falls back to the altitude test.
+- **The day next to a time** in Target Settings now says "yesterday" (a time that is earlier in the current noon-to-noon night) instead of a weekday name; the weekday is spelled out in full when it is further away.
+- **Info guide:** the Start at / End at text explains the above; the Planning tools text describes the custom horizon, and there is a new SUPPORT section (issues link, email, which logs to attach).
+- Tests: the azimuth calculation behind the chart (meridian, rising, setting, north), and a check that the changelog has a section for the plugin version.
+
 ## 1.1.2.0
 
 The plugin page and the documentation. No change to how the planner runs.

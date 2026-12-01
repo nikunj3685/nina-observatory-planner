@@ -43,26 +43,48 @@ namespace NINA.ObservatoryPlanner.Core {
 
         private bool IsSetting(PlannerTarget t, DateTime local) => Altitude(t, local.AddMinutes(5)) < Altitude(t, local);
 
+        private readonly Dictionary<(DateTime Night, double Ra, double Dec, double Altitude, bool Rising), DateTime?> crossings = new();
+
+        /// <summary>
+        /// When the target passes <paramref name="altitude"/> in the night that contains <paramref name="local"/> (rising for a start,
+        /// setting for an end), or null when it does not tonight. Worked out once per night and target.
+        /// </summary>
+        private DateTime? CrossingTonight(PlannerTarget t, double altitude, bool rising, DateTime local) {
+            var night = NightTime.NightStart(local);
+            var key = (night, t.RaHours, t.DecDegrees, altitude, rising);
+            if (!crossings.TryGetValue(key, out var at)) {
+                at = NightPlan.Crossing(x => Altitude(t, x), altitude, night, night.AddDays(1), rising);
+                crossings[key] = at;
+            }
+            return at;
+        }
+
+        /// <summary>
+        /// The moment tonight when the Start at / End at of <paramref name="t"/> happens, as a clock time: the typed time, or for
+        /// an altitude the time the target rises (start) or sets (end) through it. Null when it never reaches that altitude tonight.
+        /// The window is judged by these times, not by the live altitude: a target is at the same altitude twice a night, and an
+        /// altitude read at 05:00 says nothing about a start at 21:51 that has passed.
+        /// </summary>
+        public DateTime? ConstraintTime(PlannerTarget t, TimeConstraint c, bool isStart, DateTime local) =>
+            c.By == ConstraintBy.Time ? NightTime.At(c.Time, local) : CrossingTonight(t, c.Altitude, rising: isStart, local);
+
+        /// <summary>Only the constraints that are switched on count; each one is a clock time tonight.</summary>
+        private bool StartPassed(PlannerTarget t, DateTime local, double alt) {
+            if (!t.Start.Enabled) { return true; }
+            // an altitude never reached tonight leaves nothing to compare a time with: the target is either always above it or always below it
+            return ConstraintTime(t, t.Start, isStart: true, local) is DateTime at ? local >= at : alt >= t.Start.Altitude;
+        }
+
+        private bool EndPassed(PlannerTarget t, DateTime local, double alt) {
+            if (!t.End.Enabled) { return false; }
+            return ConstraintTime(t, t.End, isStart: false, local) is DateTime at ? local >= at : alt < t.End.Altitude && IsSetting(t, local);
+        }
+
         public bool IsOpenAt(PlannerTarget t, DateTime local) {
             if (!IsDark(local)) { return false; }
             var alt = Altitude(t, local);
             if (alt <= 0) { return false; }
-
-            if (t.Start.Enabled) {
-                if (t.Start.By == ConstraintBy.Time) {
-                    if (local < NightTime.At(t.Start.Time, local)) { return false; }
-                } else if (alt < t.Start.Altitude) {
-                    return false;
-                }
-            }
-            if (t.End.Enabled) {
-                if (t.End.By == ConstraintBy.Time) {
-                    if (local >= NightTime.At(t.End.Time, local)) { return false; }
-                } else if (alt < t.End.Altitude && IsSetting(t, local)) {
-                    return false;
-                }
-            }
-            return true;
+            return StartPassed(t, local, alt) && !EndPassed(t, local, alt);
         }
 
         /// <summary>Why <paramref name="t"/> cannot be imaged at <paramref name="local"/>, or null when its window is open.</summary>
@@ -72,21 +94,19 @@ namespace NINA.ObservatoryPlanner.Core {
             var alt = Altitude(t, local);
             if (alt <= 0) { return "it is below the horizon"; }
 
-            if (t.Start.Enabled) {
-                if (t.Start.By == ConstraintBy.Time) {
-                    var at = NightTime.At(t.Start.Time, local);
-                    if (local < at) { return string.Format(inv, "it starts at {0:HH:mm}", at); }
-                } else if (alt < t.Start.Altitude) {
-                    return string.Format(inv, "it is at {0:0.0}° and starts at {1:0.#}° altitude", alt, t.Start.Altitude);
-                }
+            if (!StartPassed(t, local, alt)) {
+                var at = ConstraintTime(t, t.Start, isStart: true, local);
+                if (t.Start.By == ConstraintBy.Time) { return string.Format(inv, "it starts at {0:HH:mm}", at); }
+                return at is DateTime a
+                    ? string.Format(inv, "it is at {0:0.0}° and starts at {1:0.#}° altitude ({2:HH:mm})", alt, t.Start.Altitude, a)
+                    : string.Format(inv, "it is at {0:0.0}° and starts at {1:0.#}° altitude", alt, t.Start.Altitude);
             }
-            if (t.End.Enabled) {
-                if (t.End.By == ConstraintBy.Time) {
-                    var at = NightTime.At(t.End.Time, local);
-                    if (local >= at) { return string.Format(inv, "its window ended at {0:HH:mm}", at); }
-                } else if (alt < t.End.Altitude && IsSetting(t, local)) {
-                    return string.Format(inv, "it has set below its end altitude of {0:0.#}° (now {1:0.0}°)", t.End.Altitude, alt);
-                }
+            if (EndPassed(t, local, alt)) {
+                var at = ConstraintTime(t, t.End, isStart: false, local);
+                if (t.End.By == ConstraintBy.Time) { return string.Format(inv, "its window ended at {0:HH:mm}", at); }
+                return at is DateTime a
+                    ? string.Format(inv, "its window ended at {0:HH:mm}, when it set to its end altitude of {1:0.#}° (now {2:0.0}°)", a, t.End.Altitude, alt)
+                    : string.Format(inv, "it has set below its end altitude of {0:0.#}° (now {1:0.0}°)", t.End.Altitude, alt);
             }
             return null;
         }

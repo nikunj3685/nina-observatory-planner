@@ -10,7 +10,10 @@ N.I.N.A. shows plugins from the [manifest repository](https://github.com/isbeorn
 
 ## Each release
 
-1. Update `CHANGELOG.md` and the `<Version>` in `src/NINA.ObservatoryPlanner/NINA.ObservatoryPlanner.csproj`.
+1. Update `CHANGELOG.md` and the `<Version>` in `src/NINA.ObservatoryPlanner/NINA.ObservatoryPlanner.csproj`. A test fails when the changelog has no section for that version. Also bring the documentation up to date with whatever the release adds or changes:
+   - the in-app Info guide (the "Info guide text" in `src/NINA.ObservatoryPlanner/UI/PlannerView.xaml`, and the example pictures with the `Make_the_info_guide_pictures` test),
+   - the README (Features, Screenshots, Support),
+   - the plugin page text and screenshots in the csproj (`Description`, `LongDescription`, `ScreenshotURL`, `AltScreenshotURL`) and `docs/images`.
 2. Run the tests: `dotnet test NINA.ObservatoryPlanner.slnx`, and the simulator tests in `tools/e2e` (see README).
 3. Commit, then tag and push the tag. The tag is the version, with four numbers and no "v":
    ```powershell

@@ -67,6 +67,7 @@ namespace NINA.ObservatoryPlanner.Core {
         public double SunAlt(DateTime local) => Sky.SunAltitude(site, Utc(local));
         public double MoonAlt(DateTime local) => Sky.MoonAltitude(site, Utc(local));
         public double Altitude(double raHours, double decDeg, DateTime local) => Sky.Altitude(raHours, decDeg, site, Utc(local));
+        public double Azimuth(double raHours, double decDeg, DateTime local) => Sky.Azimuth(raHours, decDeg, site, Utc(local));
 
         /// <summary>When the target passes <paramref name="altitude"/> tonight (rising or setting), or null if it does not.</summary>
         public DateTime? TimeAtAltitude(double raHours, double decDeg, double altitude, bool rising) =>
@@ -98,6 +99,9 @@ namespace NINA.ObservatoryPlanner.Core {
         }
 
         /// <summary>First crossing of <paramref name="level"/> in [from, to], refined to the second by bisection.</summary>
+        internal static DateTime? Crossing(Func<DateTime, double> f, double level, DateTime from, DateTime to, bool rising) =>
+            Cross(f, level, from, to, rising, TimeSpan.FromMinutes(1));
+
         private static DateTime? Cross(Func<DateTime, double> f, double level, DateTime from, DateTime to, bool rising, TimeSpan step) {
             var prev = f(from);
             for (var t = from + step; t <= to; t += step) {
