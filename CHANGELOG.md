@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.3.0
+## 1.2.1.0
 
 - **Custom horizon in the Planning tools.** If the NINA profile has a custom horizon, the altitude chart shows it as a brown area: for each time of the night it uses the horizon in the direction the target is in then, so you see when a target is behind trees or a building. A "Hide custom horizon" checkbox appears when there is one; without a horizon file nothing changes. The planner does not use the custom horizon to choose targets.
 - **Start at / End at are judged by clock time.** An altitude limit is turned into the time tonight when the target reaches it (rising for Start, setting for End), and the planner compares only times. Before, the live altitude was compared, so a window that had ended the evening before could look open again in the early morning (the target was at the same altitude, setting) and the planner reopened the dome and slewed for nothing. Only the limits that are ticked apply: Start only runs from then on, End only runs until then. A target that never reaches the altitude tonight still falls back to the altitude test.
