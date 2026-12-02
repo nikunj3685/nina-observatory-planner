@@ -17,6 +17,8 @@ The four stages of the night are ordinary Advanced Sequencer instruction sets yo
 
 ![The Observatory Planner panel while imaging](docs/images/screenshot-targets.png)
 
+**Video:** an [introduction to how the plugin works](https://youtu.be/LEYGHlYupvo).
+
 ## Features
 
 - Target list with simple states (▶ imaging, ‖ paused, ■ stopped, ✔ complete), rotation (also from the Framing Assistant), exposure rows (Light, Dark, Bias, Flat) with priority and repeat, progress saved after every frame

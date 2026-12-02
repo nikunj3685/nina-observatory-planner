@@ -1930,6 +1930,7 @@
                                         <TextBlock Style="{StaticResource OP_Heading}" Text="SUPPORT" TextWrapping="Wrap" />
                                     </Expander.Header>
                                     <StackPanel>
+                                        <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Introduction video on how the plugin works: youtu.be/LEYGHlYupvo" />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Questions, bug reports and ideas: open an issue at github.com/nikunj3685/nina-observatory-planner/issues or email nikunj3685@gmail.com." />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• With a problem, please attach NINA's log (%localappdata%\NINA\Logs) and the planner log from that night (Documents\N.I.N.A\Observatory Planner\Logs), and say which run mode you use." />
                                     </StackPanel>

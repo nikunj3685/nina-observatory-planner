@@ -1,21 +1,17 @@
 # Changelog
 
-## 1.2.3.0
+## 1.2.0.0
 
-- **The Targets tab fills the height of the panel.** When the panel is taller than the content, the target list and the target details boxes now stretch to the bottom (the list keeps its buttons at the bottom, the exposure table gets the spare room) instead of leaving an empty space under them. When the panel is narrow and the list sits above the details, the details box takes the spare height. A panel shorter than the content scrolls as before.
-
-## 1.2.2.0
-
-- **Fix: an End at (or Start at) set before the meridian no longer jumps to after it when the lock is moved to the altitude.** The altitude was always turned back into a time on the rising side for a start and on the setting side for an end, so an End at 19:00 (target still rising) became a time after the meridian as soon as the 🔒 was switched to the altitude. The side of the meridian is now remembered with the limit (it is taken from the clock time when you type it) and the planner uses the same side when it works out the time tonight. Lists saved before keep the old behaviour (start rising, end setting) until the limit is edited.
-- **Documentation brought up to date:** the Info guide now covers the failed-park rule, a safety monitor that is not connected, Device recovery and recovery obeying the weather and Stop; the README install text, the plugin page text (custom horizon), the publishing notes (version numbering) and the zip's INSTALL.txt match the current version.
-
-## 1.2.1.0
+Everything since 1.1.2.0: the custom horizon in the Planning tools, Start at / End at judged by clock time, a fix for the meridian side, the Targets tab filling the panel height, and updated documentation.
 
 - **Custom horizon in the Planning tools.** If the NINA profile has a custom horizon, the altitude chart shows it as a brown area: for each time of the night it uses the horizon in the direction the target is in then, so you see when a target is behind trees or a building. A "Hide custom horizon" checkbox appears when there is one; without a horizon file nothing changes. The planner does not use the custom horizon to choose targets.
 - **Start at / End at are judged by clock time.** An altitude limit is turned into the time tonight when the target reaches it (rising for Start, setting for End), and the planner compares only times. Before, the live altitude was compared, so a window that had ended the evening before could look open again in the early morning (the target was at the same altitude, setting) and the planner reopened the dome and slewed for nothing. Only the limits that are ticked apply: Start only runs from then on, End only runs until then. A target that never reaches the altitude tonight still falls back to the altitude test.
 - **The day next to a time** in Target Settings now says "yesterday" (a time that is earlier in the current noon-to-noon night) instead of a weekday name; the weekday is spelled out in full when it is further away.
 - **Info guide:** the Start at / End at text explains the above; the Planning tools text describes the custom horizon, and there is a new SUPPORT section (issues link, email, which logs to attach).
 - Tests: the azimuth calculation behind the chart (meridian, rising, setting, north), and a check that the changelog has a section for the plugin version.
+- **Fix: an End at (or Start at) set before the meridian no longer jumps to after it when the lock is moved to the altitude.** The altitude was always turned back into a time on the rising side for a start and on the setting side for an end, so an End at 19:00 (target still rising) became a time after the meridian as soon as the 🔒 was switched to the altitude. The side of the meridian is now remembered with the limit (it is taken from the clock time when you type it) and the planner uses the same side when it works out the time tonight. Lists saved before keep the old behaviour (start rising, end setting) until the limit is edited.
+- **Documentation brought up to date:** the Info guide now covers the failed-park rule, a safety monitor that is not connected, Device recovery and recovery obeying the weather and Stop; the README install text, the plugin page text (custom horizon), the publishing notes (version numbering) and the zip's INSTALL.txt match the current version. The plugin page text, the README and the Info guide link to the introduction video (https://youtu.be/LEYGHlYupvo).
+- **The Targets tab fills the height of the panel.** When the panel is taller than the content, the target list and the target details boxes now stretch to the bottom (the list keeps its buttons at the bottom, the exposure table gets the spare room) instead of leaving an empty space under them. When the panel is narrow and the list sits above the details, the details box takes the spare height. A panel shorter than the content scrolls as before.
 
 ## 1.1.2.0
 
