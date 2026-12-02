@@ -20,7 +20,7 @@ The four stages of the night are ordinary Advanced Sequencer instruction sets yo
 ## Features
 
 - Target list with simple states (▶ imaging, ‖ paused, ■ stopped, ✔ complete), rotation (also from the Framing Assistant), exposure rows (Light, Dark, Bias, Flat) with priority and repeat, progress saved after every frame
-- Target Settings with Slew now / Center now (collision warning for low targets, unparks a parked mount), from Framing Assistant or planetarium; start / end by altitude or clock time, SGP style: one lock picks which stays constant, editing one updates the other at once
+- Target Settings with Slew now / Center now (collision warning for low targets, unparks a parked mount), from Framing Assistant or planetarium; start / end by altitude or clock time, SGP style: one lock picks which stays constant, editing one updates the other at once; the planner then works with the clock time of tonight (an altitude becomes the time the target reaches it, on the same side of the meridian as the time you typed), and only the limits you tick count
 - Planning tools: 24-hour altitude chart for tonight; click to set the start, right-click to set the end; your NINA profile's custom horizon is drawn as a brown area (in the direction the target is in at each time)
 - One Pause for the whole run (Pause now / after this step), then Start sequence: continues an interrupted 1 Begin, restarts guiding or runs 2 Start of target again as needed
 - Weather: 4 End on unsafe, or close up and wait (park, close the dome, keep the camera cold) until a time limit or a chosen dawn; a Night setting (NINA's twilight names, can be turned off) keeps imaging out of daylight
@@ -61,7 +61,7 @@ The four stages of the night are ordinary Advanced Sequencer instruction sets yo
 
 ## Install
 
-Once it is in N.I.N.A.'s plugin list: Plugins › Available › **Observatory Planner** › Install, then restart N.I.N.A.
+In N.I.N.A.: Plugins › Available › **Observatory Planner** › Install, then restart N.I.N.A.
 
 ## Build and install from source
 

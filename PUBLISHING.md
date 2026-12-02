@@ -10,7 +10,7 @@ N.I.N.A. shows plugins from the [manifest repository](https://github.com/isbeorn
 
 ## Each release
 
-1. Update `CHANGELOG.md` and the `<Version>` in `src/NINA.ObservatoryPlanner/NINA.ObservatoryPlanner.csproj`. A test fails when the changelog has no section for that version. Also bring the documentation up to date with whatever the release adds or changes:
+1. Update `CHANGELOG.md` and the `<Version>` (four numbers, e.g. 1.2.1.0: a fix raises the third, a new feature raises the second) in `src/NINA.ObservatoryPlanner/NINA.ObservatoryPlanner.csproj`. A test fails when the changelog has no section for that version. Also bring the documentation up to date with whatever the release adds or changes:
    - the in-app Info guide (the "Info guide text" in `src/NINA.ObservatoryPlanner/UI/PlannerView.xaml`, and the example pictures with the `Make_the_info_guide_pictures` test),
    - the README (Features, Screenshots, Support),
    - the plugin page text and screenshots in the csproj (`Description`, `LongDescription`, `ScreenshotURL`, `AltScreenshotURL`) and `docs/images`.

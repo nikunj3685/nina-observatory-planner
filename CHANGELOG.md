@@ -3,6 +3,7 @@
 ## 1.2.2.0
 
 - **Fix: an End at (or Start at) set before the meridian no longer jumps to after it when the lock is moved to the altitude.** The altitude was always turned back into a time on the rising side for a start and on the setting side for an end, so an End at 19:00 (target still rising) became a time after the meridian as soon as the 🔒 was switched to the altitude. The side of the meridian is now remembered with the limit (it is taken from the clock time when you type it) and the planner uses the same side when it works out the time tonight. Lists saved before keep the old behaviour (start rising, end setting) until the limit is edited.
+- **Documentation brought up to date:** the Info guide now covers the failed-park rule, a safety monitor that is not connected, Device recovery and recovery obeying the weather and Stop; the README install text, the plugin page text (custom horizon), the publishing notes (version numbering) and the zip's INSTALL.txt match the current version.
 
 ## 1.2.1.0
 
