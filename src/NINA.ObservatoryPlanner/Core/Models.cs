@@ -78,8 +78,15 @@ namespace NINA.ObservatoryPlanner.Core {
         [JsonProperty] public ConstraintBy By { get => by; set => Set(ref by, value); }
         [JsonProperty] public double Altitude { get => altitude; set => Set(ref altitude, value); }
         [JsonProperty] public TimeSpan Time { get => time; set => Set(ref time, value); }
+        /// <summary>
+        /// Which side of the meridian the altitude is on: true = the target is rising (before the meridian), false = setting. Set from the
+        /// clock time when that is typed, so an end time before the meridian stays before the meridian when the altitude is locked instead.
+        /// Null (lists saved before 1.2.1): a start is the rising side and an end is the setting side.
+        /// </summary>
+        [JsonProperty] public bool? Rising { get => rising; set => Set(ref rising, value); }
+        private bool? rising;
 
-        public TimeConstraint Clone() => new TimeConstraint { Enabled = Enabled, By = By, Altitude = Altitude, Time = Time };
+        public TimeConstraint Clone() => new TimeConstraint { Enabled = Enabled, By = By, Altitude = Altitude, Time = Time, Rising = Rising };
     }
 
     /// <summary>One exposure row of a target (SGP "event").</summary>

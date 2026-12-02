@@ -66,7 +66,7 @@ namespace NINA.ObservatoryPlanner.Core {
         /// altitude read at 05:00 says nothing about a start at 21:51 that has passed.
         /// </summary>
         public DateTime? ConstraintTime(PlannerTarget t, TimeConstraint c, bool isStart, DateTime local) =>
-            c.By == ConstraintBy.Time ? NightTime.At(c.Time, local) : CrossingTonight(t, c.Altitude, rising: isStart, local);
+            c.By == ConstraintBy.Time ? NightTime.At(c.Time, local) : CrossingTonight(t, c.Altitude, rising: c.Rising ?? isStart, local);
 
         /// <summary>Only the constraints that are switched on count; each one is a clock time tonight.</summary>
         private bool StartPassed(PlannerTarget t, DateTime local, double alt) {
@@ -105,7 +105,7 @@ namespace NINA.ObservatoryPlanner.Core {
                 var at = ConstraintTime(t, t.End, isStart: false, local);
                 if (t.End.By == ConstraintBy.Time) { return string.Format(inv, "its window ended at {0:HH:mm}", at); }
                 return at is DateTime a
-                    ? string.Format(inv, "its window ended at {0:HH:mm}, when it set to its end altitude of {1:0.#}° (now {2:0.0}°)", a, t.End.Altitude, alt)
+                    ? string.Format(inv, "its window ended at {0:HH:mm}, at its end altitude of {1:0.#}° (now {2:0.0}°)", a, t.End.Altitude, alt)
                     : string.Format(inv, "it has set below its end altitude of {0:0.#}° (now {1:0.0}°)", t.End.Altitude, alt);
             }
             return null;

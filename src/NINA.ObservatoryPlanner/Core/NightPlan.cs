@@ -73,6 +73,10 @@ namespace NINA.ObservatoryPlanner.Core {
         public DateTime? TimeAtAltitude(double raHours, double decDeg, double altitude, bool rising) =>
             Cross(t => Altitude(raHours, decDeg, t), altitude, From, To, rising, TimeSpan.FromMinutes(1));
 
+        /// <summary>True when the target is climbing at <paramref name="local"/> (before the meridian), false when it is sinking.</summary>
+        public bool IsRising(double raHours, double decDeg, DateTime local) =>
+            Altitude(raHours, decDeg, local.AddMinutes(5)) > Altitude(raHours, decDeg, local.AddMinutes(-5));
+
         /// <summary>The highest point of the target between <see cref="From"/> and <see cref="To"/>, or over the whole chart.</summary>
         public (DateTime At, double Altitude) Highest(double raHours, double decDeg, bool wholeDay = false) {
             DateTime from = wholeDay ? ChartFrom : From, to = wholeDay ? ChartTo : To;
@@ -91,10 +95,10 @@ namespace NINA.ObservatoryPlanner.Core {
         public (DateTime Start, DateTime End) Window(PlannerTarget t) {
             var start = !t.Start.Enabled ? Dusk ?? From
                 : t.Start.By == ConstraintBy.Time ? NightTime.At(t.Start.Time, Now)
-                : TimeAtAltitude(t.RaHours, t.DecDegrees, t.Start.Altitude, rising: true) ?? From;
+                : TimeAtAltitude(t.RaHours, t.DecDegrees, t.Start.Altitude, rising: t.Start.Rising ?? true) ?? From;
             var end = !t.End.Enabled ? Dawn ?? To
                 : t.End.By == ConstraintBy.Time ? NightTime.At(t.End.Time, Now)
-                : TimeAtAltitude(t.RaHours, t.DecDegrees, t.End.Altitude, rising: false) ?? To;
+                : TimeAtAltitude(t.RaHours, t.DecDegrees, t.End.Altitude, rising: t.End.Rising ?? false) ?? To;
             return (start, end);
         }
 

@@ -252,6 +252,27 @@ namespace NINA.ObservatoryPlanner.Tests {
         }
 
         [Test]
+        public void An_end_time_before_the_meridian_stays_before_it_when_the_lock_moves_to_the_altitude() {
+            // NGC 7000 crosses the meridian near 21:00 in October. An End at 19:00 (rising) used to jump to the setting side, after the
+            // meridian, as soon as the altitude was locked, because an end always looked for the setting crossing.
+            var vm = Make();
+            var row = vm.End;
+            row.ToggleLock.Execute(null); // time locked
+            row.TimeText = "19:00";
+            row.Constraint.Rising.Should().BeTrue("19:00 is before the meridian");
+            var altitude = row.Constraint.Altitude;
+
+            row.ToggleLock.Execute(null); // altitude locked
+            row.ByAltitude.Should().BeTrue();
+            row.Constraint.Time.Should().BeCloseTo(new TimeSpan(19, 0, 0), TimeSpan.FromMinutes(2), "the time stays on the rising side");
+            row.Constraint.Altitude.Should().Be(altitude);
+
+            row.AltitudeText = (altitude + 5).ToString("0.#");
+            row.Constraint.Time.Should().BeGreaterThan(new TimeSpan(19, 0, 0)).And.BeLessThan(new TimeSpan(21, 0, 0), "a higher altitude is reached later on the way up");
+            row.Result().Rising.Should().BeTrue("the side is saved with the constraint");
+        }
+
+        [Test]
         public void One_lock_switches_which_value_stays_constant() {
             var vm = Make();
             var row = vm.End;

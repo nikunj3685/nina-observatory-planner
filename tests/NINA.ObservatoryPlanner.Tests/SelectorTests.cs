@@ -188,6 +188,19 @@ namespace NINA.ObservatoryPlanner.Tests {
         }
 
         [Test]
+        public void An_end_altitude_on_the_rising_side_closes_the_window_before_the_meridian() {
+            // RA 22 culminates near 23:00; an end altitude of 50° on the rising side is reached about 19:30
+            var s = TestData.Selector();
+            var t = SettingTarget();
+            t.End = new TimeConstraint { Enabled = true, By = ConstraintBy.Altitude, Altitude = 50, Rising = true };
+            var at = s.ConstraintTime(t, t.End, isStart: false, TestData.Night(21)).Value;
+            at.Hour.Should().BeLessThan(21, "before the meridian, not the setting crossing after it");
+            s.IsOpenAt(t, TestData.Night(22)).Should().BeFalse("the end time has passed");
+            t.End.Rising = false;
+            s.IsOpenAt(t, TestData.Night(22)).Should().BeTrue("on the setting side the same altitude ends the window after the meridian");
+        }
+
+        [Test]
         public void Only_the_switched_on_constraints_apply() {
             var s = TestData.Selector();
             var t = SettingTarget();

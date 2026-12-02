@@ -142,7 +142,13 @@ namespace NINA.ObservatoryPlanner.UI.Dialogs {
 
         private void TimeFromAltitude() {
             if (!owner.TryCoordinates(out var ra, out var dec)) { return; }
-            var at = owner.Night.TimeAtAltitude(ra, dec, Constraint.Altitude, rising: isStart);
+            // the side of the meridian the value was on (from the clock time) stays: an end before the meridian does not jump to after it
+            var side = Constraint.Rising ?? isStart;
+            var at = owner.Night.TimeAtAltitude(ra, dec, Constraint.Altitude, rising: side);
+            if (at == null) {
+                at = owner.Night.TimeAtAltitude(ra, dec, Constraint.Altitude, rising: !side);
+                if (at != null) { Constraint.Rising = !side; }
+            }
             broken = at == null;
             if (at is DateTime found) {
                 Constraint.Time = new TimeSpan(found.Hour, found.Minute, 0);
@@ -154,6 +160,7 @@ namespace NINA.ObservatoryPlanner.UI.Dialogs {
             if (!owner.TryCoordinates(out var ra, out var dec)) { return; }
             var when = NightTime.At(Constraint.Time, owner.Night.Now);
             Constraint.Altitude = Math.Round(owner.Night.Altitude(ra, dec, when) * 10) / 10;
+            Constraint.Rising = owner.Night.IsRising(ra, dec, when);
             altitudeText = Constraint.Altitude.ToString("0.#", CultureInfo.CurrentCulture);
             broken = false;
         }

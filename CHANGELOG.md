@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2.0
+
+- **Fix: an End at (or Start at) set before the meridian no longer jumps to after it when the lock is moved to the altitude.** The altitude was always turned back into a time on the rising side for a start and on the setting side for an end, so an End at 19:00 (target still rising) became a time after the meridian as soon as the 🔒 was switched to the altitude. The side of the meridian is now remembered with the limit (it is taken from the clock time when you type it) and the planner uses the same side when it works out the time tonight. Lists saved before keep the old behaviour (start rising, end setting) until the limit is edited.
+
 ## 1.2.1.0
 
 - **Custom horizon in the Planning tools.** If the NINA profile has a custom horizon, the altitude chart shows it as a brown area: for each time of the night it uses the horizon in the direction the target is in then, so you see when a target is behind trees or a building. A "Hide custom horizon" checkbox appears when there is one; without a horizon file nothing changes. The planner does not use the custom horizon to choose targets.
