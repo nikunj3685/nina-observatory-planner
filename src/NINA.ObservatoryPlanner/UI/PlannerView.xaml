@@ -596,8 +596,13 @@
                 <TabControl x:Name="plannerTabs" SelectedIndex="{Binding SelectedPlannerTab}">
                     <!-- =================== TARGETS =================== -->
                     <TabItem Header="Targets">
-                        <ScrollViewer Margin="0,8,0,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-                            <StackPanel>
+                        <ScrollViewer x:Name="targetsScroll" Margin="0,8,0,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                            <!--  as tall as the tab when the content is shorter, so the list and the details boxes fill the height  -->
+                            <Grid MinHeight="{Binding ViewportHeight, ElementName=targetsScroll}">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
                                 <!--  file bar: the four buttons while they fit next to the name, otherwise the Target Actions menu  -->
                                 <Border Margin="0,0,0,10" Padding="12,8" Style="{StaticResource OP_Box}">
                                     <local:FirstFitPanel>
@@ -633,7 +638,7 @@
                                 </Border>
 
                                 <!--  the list and the selected target: side by side when both fit (same height), otherwise the list on top  -->
-                                <local:SideBySidePanel DetailsMinWidth="430" ListWidth="270">
+                                <local:SideBySidePanel Grid.Row="1" DetailsMinWidth="430" ListWidth="270">
                                     <!--  target list  -->
                                     <Border Style="{StaticResource OP_Box}">
                                         <DockPanel>
@@ -997,7 +1002,7 @@
                                         </Grid>
                                     </Border>
                                 </local:SideBySidePanel>
-                            </StackPanel>
+                            </Grid>
                         </ScrollViewer>
                     </TabItem>
 
@@ -1916,7 +1921,7 @@
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• &quot;Start the run when NINA starts&quot; (⚙ Options › Run mode) restarts the run after a power cut or a Windows update; a run that was paused stays paused." />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Target lists, workflows and options are kept per NINA profile in Documents\N.I.N.A\Observatory Planner\Profiles\&lt;profile&gt;, in the folders &quot;Target lists&quot; and &quot;Workflows&quot;." />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• A log of each NINA session (one line per event) is in Documents\N.I.N.A\Observatory Planner\Logs; the planner also writes to NINA's own log." />
-                                        <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Text size (⚙ Options › Display) makes the whole panel larger or smaller. The panel rearranges itself for narrow and wide docks." />
+                                        <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Text size (⚙ Options › Display) makes the whole panel larger or smaller. The panel rearranges itself for narrow and wide docks, and the Targets tab stretches to the height of the dock." />
                                     </StackPanel>
                                 </Expander>
 

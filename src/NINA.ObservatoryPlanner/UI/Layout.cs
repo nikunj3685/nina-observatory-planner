@@ -299,7 +299,9 @@ namespace NINA.ObservatoryPlanner.UI {
                 details.Arrange(new Rect(ListWidth + Gap, 0, Math.Max(0, final.Width - ListWidth - Gap), final.Height));
             } else {
                 list.Arrange(new Rect(0, 0, final.Width, list.DesiredSize.Height));
-                details.Arrange(new Rect(0, list.DesiredSize.Height + Gap, final.Width, details.DesiredSize.Height));
+                // when the tab is taller than the two, the details box takes the spare height
+                var top = list.DesiredSize.Height + Gap;
+                details.Arrange(new Rect(0, top, final.Width, Math.Max(details.DesiredSize.Height, final.Height - top)));
             }
             return final;
         }

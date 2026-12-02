@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.3.0
+
+- **The Targets tab fills the height of the panel.** When the panel is taller than the content, the target list and the target details boxes now stretch to the bottom (the list keeps its buttons at the bottom, the exposure table gets the spare room) instead of leaving an empty space under them. When the panel is narrow and the list sits above the details, the details box takes the spare height. A panel shorter than the content scrolls as before.
+
 ## 1.2.2.0
 
 - **Fix: an End at (or Start at) set before the meridian no longer jumps to after it when the lock is moved to the altitude.** The altitude was always turned back into a time on the rising side for a start and on the setting side for an end, so an End at 19:00 (target still rising) became a time after the meridian as soon as the 🔒 was switched to the altitude. The side of the meridian is now remembered with the limit (it is taken from the clock time when you type it) and the planner uses the same side when it works out the time tonight. Lists saved before keep the old behaviour (start rising, end setting) until the limit is edited.
