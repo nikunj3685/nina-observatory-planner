@@ -17,7 +17,7 @@ The four stages of the night are ordinary Advanced Sequencer instruction sets yo
 
 ![The Observatory Planner panel while imaging](docs/images/screenshot-targets.png)
 
-**Video:** an [introduction to how the plugin works](https://youtu.be/LEYGHlYupvo).
+**Videos:** an [introduction to how the plugin works](https://youtu.be/LEYGHlYupvo) and [the plugin in action](https://youtu.be/db5MXiHAjbA).
 
 ## Features
 
