@@ -245,7 +245,9 @@ namespace NINA.ObservatoryPlanner.UI {
                 DateTime? fromNow = now;
                 if (night.Dawn is DateTime dawn && now >= dawn) { night = NightPlan.For(site, night.NightStart.AddDays(1), toUtc); fromNow = null; }
                 if (previewDay == 1) { night = NightPlan.For(site, night.NightStart.AddDays(1), toUtc); fromNow = null; }
-                var selector = new TargetSelector(site, Options) { ToUtc = toUtc };
+                // the Night setting (the Sun limit chosen in Options) defines the night here, whether its box is ticked or not
+                var nightOptions = new PlannerOptions(); nightOptions.CopyFrom(Options); nightOptions.NightLimitEnabled = true;
+                var selector = new TargetSelector(site, nightOptions) { ToUtc = toUtc };
                 var p = NightPreview.Build(Targets, selector, night, fromNow);
                 Preview = p;
                 PreviewTitle = $"Night of {night.NightStart:ddd yyyy-MM-dd}" + (p.FromNow ? " · from now" : "");
@@ -283,7 +285,12 @@ namespace NINA.ObservatoryPlanner.UI {
             if (p.Runs.Count > 0) {
                 var end = p.Runs.Max(r => r.End);
                 var atDawn = end >= p.DarkTo.AddMinutes(-15);
-                ordered.Add(new PreviewStep(end.ToString("HH:mm", inv), "4 End", atDawn ? "at dawn" : "nothing more to image tonight", PlannerBrushes.Unsafe));
+                ordered.Add(new PreviewStep(end.ToString("HH:mm", inv), "4 End", atDawn ? "at the end of the night" : p.AllDone ? "all targets are finished" : "nothing more can be imaged tonight", PlannerBrushes.Unsafe));
+                var free = p.DarkTo - end;
+                var nightEnd = free > TimeSpan.FromMinutes(5)
+                    ? $"{NightPreview.Duration(free)} free: " + (p.AllDone ? $"every target is finished at {end:HH:mm}, before the night ends" : $"no target can be imaged after {end:HH:mm} (their windows are closed)")
+                    : "the targets use the whole night";
+                ordered.Add(new PreviewStep(p.DarkTo.ToString("HH:mm", inv), "Night ends", nightEnd, PlannerBrushes.Muted));
             }
             return ordered;
         }

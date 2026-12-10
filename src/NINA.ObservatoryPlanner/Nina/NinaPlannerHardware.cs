@@ -3,6 +3,7 @@ using NINA.Core.Model;
 using NINA.Core.Utility;
 using NINA.Equipment.Interfaces;
 using NINA.ObservatoryPlanner.Core;
+using NINA.Sequencer;
 using NINA.Sequencer.Container;
 using NINA.Sequencer.SequenceItem;
 using NINA.Sequencer.SequenceItem.Dome;
@@ -61,6 +62,33 @@ namespace NINA.ObservatoryPlanner.Nina {
                 standalone = null;
                 standaloneProtected = false;
             }
+        }
+
+        /// <summary>While an instruction under <paramref name="root"/> runs, the panel says what it is doing (the stage pills above show the stage).</summary>
+        private IDisposable Announce(ISequenceEntity root, string target) {
+            var watched = new List<(System.ComponentModel.INotifyPropertyChanged Item, System.ComponentModel.PropertyChangedEventHandler Handler)>();
+            void Watch(ISequenceEntity entity) {
+                if (entity is not System.ComponentModel.INotifyPropertyChanged notify) { return; }
+                System.ComponentModel.PropertyChangedEventHandler handler = (s, e) => {
+                    if (e.PropertyName != nameof(ISequenceEntity.Status) || entity.Status != SequenceEntityStatus.RUNNING) { return; }
+                    if (entity is ISequenceContainer || entity is TakeExposure) { return; }
+                    var text = planner.StatusText ?? "";
+                    if (text.StartsWith("Pausing") || text.StartsWith("Stopping")) { return; }
+                    planner.SetStatus(StepWording.Describe(entity.GetType().Name, entity.Name, target));
+                };
+                notify.PropertyChanged += handler;
+                watched.Add((notify, handler));
+            }
+            try {
+                if (root is ISequenceContainer c) { foreach (var d in Descendants(c)) { Watch(d); } } else { Watch(root); }
+            } catch (Exception ex) { Logger.Error(ex); }
+            return new Release(() => { foreach (var (item, handler) in watched) { item.PropertyChanged -= handler; } });
+        }
+
+        private sealed class Release : IDisposable {
+            private readonly Action action;
+            public Release(Action action) { this.action = action; }
+            public void Dispose() => action();
         }
 
         private IEnumerable<ISequenceItem> RunningItems() {

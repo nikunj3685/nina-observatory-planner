@@ -44,6 +44,8 @@ namespace NINA.ObservatoryPlanner.Core {
         public TimeSpan Imaging { get; private set; }
         public TimeSpan Dark { get; private set; }
         public bool HasTargets { get; private set; }
+        /// <summary>Every ticked target has all its frames by the end of the night (nothing is left over).</summary>
+        public bool AllDone { get; private set; }
 
         public TimeSpan Idle => Dark > Imaging ? Dark - Imaging : TimeSpan.Zero;
 
@@ -60,7 +62,7 @@ namespace NINA.ObservatoryPlanner.Core {
             var sim = targets.Select(t => { var c = t.Clone(keepProgress: true); c.Id = t.Id; return c; }).ToList();
             var byId = sim.ToDictionary(t => t.Id);
 
-            var begin = night.Sunset ?? night.From;
+            var begin = p.DarkFrom; // the night starts when the Sun is below the Night setting
             if (fromNow is DateTime n && n > begin) { begin = n; p.FromNow = true; }
             p.Begin = begin;
             var stop = p.DarkTo;
@@ -151,6 +153,7 @@ namespace NINA.ObservatoryPlanner.Core {
                 }
             }
             p.Notes = notes;
+            p.AllDone = sim.Where(t => t.Enabled && t.TotalFrames > 0).All(t => t.IsComplete);
             return p;
         }
 

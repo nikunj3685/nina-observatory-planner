@@ -778,7 +778,7 @@ namespace NINA.ObservatoryPlanner.Nina {
             && !string.Equals(f.Filter, LastLightFilter, StringComparison.OrdinalIgnoreCase);
 
         public void OnFrameStarting(PlannerTarget target, PlannerExposure e) {
-            StatusText = $"Imaging {target.Name} · {FilterLabel(e)}{e.ExposureTime:0.#} s · frame {e.Done + 1} of {e.Count}";
+            StatusText = StepWording.Imaging(target.Name, FilterLabel(e), e.ExposureTime, e.Done + 1, e.Count);
             Log.Info($"Frame starting: {target.Name} {FilterLabel(e)}{e.ExposureTime:0.#} s{(e.Type == ExposureType.Light ? "" : " " + e.Type)}");
             IsTakingFrames = true;
             if (e.Type == ExposureType.Light) { LastLightFilter = e.Filter; }
