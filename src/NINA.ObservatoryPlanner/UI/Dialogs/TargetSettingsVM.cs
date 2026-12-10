@@ -298,6 +298,7 @@ namespace NINA.ObservatoryPlanner.UI.Dialogs {
             to.By = from.By;
             to.Altitude = from.Altitude;
             to.Time = from.Time;
+            to.Rising = from.Rising; // the side of the meridian is saved too, or an end before the meridian jumps to after it when reopened
         }
 
         /// <summary>The target as edited so far, for the Planning tools chart.</summary>

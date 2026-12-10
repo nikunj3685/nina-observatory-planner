@@ -273,6 +273,26 @@ namespace NINA.ObservatoryPlanner.Tests {
         }
 
         [Test]
+        public void An_end_before_the_meridian_keeps_its_side_after_OK_and_reopening_the_settings() {
+            // seen in a video: End set to 21:50 (before the meridian) showed 21:50 until OK, and after reopening the popup it was 00:13,
+            // after the meridian, because OK did not save which side of the meridian the value was on.
+            var t = planner.NewTarget("NGC 7000");
+            t.RaHours = 20.98;
+            t.DecDegrees = 44.3;
+            t.End = new TimeConstraint { Enabled = true, By = ConstraintBy.Altitude, Altitude = 30 };
+            var night = NightPlan.For(TestData.Site, TestData.Night(15), TestData.Utc);
+            var vm = new TargetSettingsVM(planner, t, isNew: false, night);
+            vm.End.ToggleLock.Execute(null); // time locked
+            vm.End.TimeText = "19:00";
+            vm.End.ToggleLock.Execute(null); // altitude locked again, so reopening works out the time from the altitude
+            vm.Apply().Should().BeNull();
+
+            var again = new TargetSettingsVM(planner, t, isNew: false, night);
+            again.End.Constraint.Rising.Should().BeTrue("the side was saved with the target");
+            again.End.Constraint.Time.Should().BeCloseTo(new TimeSpan(19, 0, 0), TimeSpan.FromMinutes(2), "still before the meridian");
+        }
+
+        [Test]
         public void One_lock_switches_which_value_stays_constant() {
             var vm = Make();
             var row = vm.End;

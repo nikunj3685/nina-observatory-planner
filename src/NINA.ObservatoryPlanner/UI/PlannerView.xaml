@@ -604,7 +604,7 @@
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
                                 <!--  file bar: the four buttons while they fit next to the name, otherwise the Target Actions menu  -->
-                                <Border Margin="0,0,0,10" Padding="12,8" Style="{StaticResource OP_Box}">
+                                <Border x:Name="fileBar" Margin="0,0,0,10" Padding="12,8" Style="{StaticResource OP_Box}">
                                     <local:FirstFitPanel>
                                         <DockPanel>
                                             <StackPanel Margin="16,0,0,0" DockPanel.Dock="Right" Orientation="Horizontal">
@@ -642,7 +642,27 @@
                                     <!--  target list  -->
                                     <Border Style="{StaticResource OP_Box}">
                                         <DockPanel>
-                                            <TextBlock Margin="0,0,0,8" DockPanel.Dock="Top" Style="{StaticResource OP_Heading}" Text="TARGETS" />
+                                            <DockPanel Margin="0,0,0,8" DockPanel.Dock="Top">
+    <!--  swaps the selected target's box for the Night preview  -->
+    <Button Margin="8,0,0,0" Command="{Binding ToggleNightPreviewCommand}" DockPanel.Dock="Right" ToolTip="Night preview: how the night runs for the ticked targets">
+        <Button.Style>
+            <Style BasedOn="{StaticResource OP_Small}" TargetType="Button">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding ShowNightPreview}" Value="True">
+                        <Setter Property="Background" Value="{StaticResource OP_Accent}" />
+                        <Setter Property="BorderBrush" Value="{StaticResource OP_Accent}" />
+                        <Setter Property="Foreground" Value="{StaticResource OP_AccentInk}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Button.Style>
+        <StackPanel Orientation="Horizontal">
+            <Path Width="14" Height="14" Data="M4,6 H11 M7,12 H17 M13,18 H20" Style="{StaticResource OP_IconPath}" />
+            <TextBlock Margin="6,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ButtonBase}}" Text="Night preview" />
+        </StackPanel>
+    </Button>
+    <TextBlock VerticalAlignment="Center" Style="{StaticResource OP_Heading}" Text="TARGETS" />
+</DockPanel>
                                             <WrapPanel Margin="0,10,0,0" DockPanel.Dock="Bottom">
                                                 <Button Click="AddButton_Click" ToolTip="Add target">
                                                     <Button.Style>
@@ -795,6 +815,7 @@
                                     <!--  selected target  -->
                                     <Border x:Name="detailsBox" Style="{StaticResource OP_Box}">
                                         <Grid>
+                                          <Grid Visibility="{Binding ShowTargetDetails, Converter={StaticResource OP_BoolVisible}}">
                                             <TextBlock Opacity="0.7" Text="Add a target to get started." Visibility="{Binding HasSelection, Converter={StaticResource OP_BoolCollapsed}}" />
                                             <DockPanel Visibility="{Binding HasSelection, Converter={StaticResource OP_BoolVisible}}">
                                                 <!--  header: the buttons show their words when the pane is wide enough, otherwise only the icon  -->
@@ -998,6 +1019,50 @@
                                                         </local:CappedScroller>
                                                     </DockPanel>
                                                 </Border>
+                                            </DockPanel>
+                                          </Grid>
+
+                                            <!--  ===== Night preview: how the night runs for the ticked targets =====  -->
+                                            <DockPanel Visibility="{Binding ShowNightPreview, Converter={StaticResource OP_BoolVisible}}">
+                                                <DockPanel Margin="0,0,0,8" DockPanel.Dock="Top">
+                                                    <Button Margin="8,0,0,0" Command="{Binding RefreshPreviewCommand}" Content="Refresh" DockPanel.Dock="Right" Style="{StaticResource OP_Small}" ToolTip="Work the preview out again" />
+                                                    <ComboBox Width="130" DockPanel.Dock="Right" SelectedIndex="{Binding PreviewDay}" ToolTip="Which night to show. The progress already taken is counted.">
+                                                        <ComboBoxItem Content="Tonight" />
+                                                        <ComboBoxItem Content="Tomorrow night" />
+                                                    </ComboBox>
+                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource OP_Heading}" Text="NIGHT PREVIEW" />
+                                                </DockPanel>
+                                                <TextBlock Margin="0,0,0,2" DockPanel.Dock="Top" FontSize="14" FontWeight="SemiBold" Text="{Binding PreviewTitle}" TextWrapping="Wrap" />
+                                                <TextBlock Margin="0,0,0,6" DockPanel.Dock="Top" Opacity="0.85" Text="{Binding PreviewSummary}" TextWrapping="Wrap" />
+                                                <TextBlock Margin="0,10,0,0" DockPanel.Dock="Bottom" FontSize="11" Opacity="0.6" Text="{Binding PreviewFootnote}" TextWrapping="Wrap" />
+                                                <ItemsControl Margin="0,8,0,0" DockPanel.Dock="Bottom" ItemsSource="{Binding PreviewNotes}" Visibility="{Binding HasPreviewNotes, Converter={StaticResource OP_BoolVisible}}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Margin="0,2,0,0" Foreground="{StaticResource OP_Accent}" Text="{Binding}" TextWrapping="Wrap" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <local:NightTimeline Margin="0,0,0,10" Foreground="{DynamicResource PrimaryBrush}" DockPanel.Dock="Top" Preview="{Binding Preview}" />
+                                                <TextBlock Margin="0,0,0,4" DockPanel.Dock="Top" Style="{StaticResource OP_Label}" Text="HOW THE NIGHT RUNS" />
+                                                <ItemsControl ItemsSource="{Binding PreviewSteps}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid Margin="0,0,0,6">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="46" />
+                                                                    <ColumnDefinition Width="Auto" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Style="{StaticResource OP_Mono}" Text="{Binding Time}" />
+                                                                <Border Grid.Column="1" Width="4" Margin="0,1,8,1" Background="{Binding Brush}" CornerRadius="2" />
+                                                                <StackPanel Grid.Column="2">
+                                                                    <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                                                    <TextBlock Opacity="0.75" Text="{Binding Detail}" TextWrapping="Wrap" />
+                                                                </StackPanel>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
                                             </DockPanel>
                                         </Grid>
                                     </Border>
@@ -1715,7 +1780,9 @@
                                         </Border>
                                         <TextBlock Margin="0,0,0,6" FontSize="11" FontStyle="Italic" Style="{StaticResource OP_InfoText}" Text="Example: three targets; the first is selected, the third is not ticked." />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Ticked targets are imaged; the order of the list is the order of priority (top first). Use ↑ ↓ to move a target, ⧉ to duplicate it (without progress) and 🗑 to delete it." />
-                                        <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• The planner takes the first ticked target that is not complete and that may be imaged now: inside its own start and end, and in the night (⚙ Options › Weather › Night). It checks again after every frame, so a target higher up takes over when its time comes." />
+                                        <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• The planner takes the first ticked target that is not complete and that may be imaged now: inside its own start and end, and in the night (⚙ Options › Weather › Night). It chooses again when a target is finished, its window closes or a pause ends; a target higher up that opens while another is being imaged waits until that one is done." />
+                                        <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Night preview (the button next to TARGETS): shows how the night would run for the ticked targets. A bar for each target: pale where its window is open, solid where the preview images it; below, the steps in order (waits, each target from when to when, 4 End), and a warning for a target that cannot run or finish. It uses the planner's own rules and the frames still to take. Choose Tonight or Tomorrow night, press the button again to go back to the selected target." />
+                                        <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• The preview is an estimate: it allows 3 minutes per target to slew, center and guide and about 10 seconds per frame; weather, an unsafe signal, autofocus and meridian flips are not known." />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Icons: ▶ being imaged now, ‖ waiting (orange: the run is paused on it), ■ not ticked or nothing to take, ✔ complete. Hover over an icon for the word." />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• The percentage and the thin bar show the frames taken of all ticked rows. ⚙ opens the target's settings." />
                                         <TextBlock Style="{StaticResource OP_InfoBullet}" Text="• Target lists: New, Open…, Save and Save as… (or Target Actions ▾ in a narrow panel). The ✔ next to the name means the list is saved; it is saved automatically after every change." />

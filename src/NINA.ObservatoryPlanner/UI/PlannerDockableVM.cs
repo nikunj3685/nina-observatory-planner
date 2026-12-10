@@ -24,6 +24,9 @@ namespace NINA.ObservatoryPlanner.UI {
         public string SummaryText => (Disabled ? "  · disabled" : "") + (string.IsNullOrEmpty(Summary) ? "" : "  · " + Summary);
     }
 
+    /// <summary>One line of "How the night runs" in the Night preview: the time, the title, the details and a colour bar.</summary>
+    public sealed record PreviewStep(string Time, string Title, string Detail, Brush Brush);
+
     public class StageView : Observable {
         private IReadOnlyList<StageLine> lines = Array.Empty<StageLine>();
         private IReadOnlyList<string> warnings = Array.Empty<string>();
@@ -116,6 +119,8 @@ namespace NINA.ObservatoryPlanner.UI {
             ExposureUpCommand = new Command(p => MoveExposure(p, -1));
             ExposureDownCommand = new Command(p => MoveExposure(p, 1));
             ResetProgressCommand = new Command(ResetProgress, _ => SelectedTarget != null);
+            ToggleNightPreviewCommand = new Command(() => ShowNightPreview = !ShowNightPreview);
+            RefreshPreviewCommand = new Command(RefreshPreview);
             NewListCommand = new Command(NewList);
             OpenListCommand = new Command(OpenList);
             SaveListCommand = new Command(SaveList);
@@ -186,6 +191,101 @@ namespace NINA.ObservatoryPlanner.UI {
             // Edits are saved automatically, a moment after the last change.
             saveTimer = new DispatcherTimer(DispatcherPriority.Background, ui) { Interval = TimeSpan.FromSeconds(1) };
             saveTimer.Tick += (_, _) => { saveTimer.Stop(); try { planner.SaveTargets(); } catch (Exception ex) { Logger.Error(ex); } };
+            // The Night preview is worked out a moment after the last edit, and only while it is shown.
+            previewTimer = new DispatcherTimer(DispatcherPriority.Background, ui) { Interval = TimeSpan.FromMilliseconds(400) };
+            previewTimer.Tick += (_, _) => { previewTimer.Stop(); RefreshPreview(); };
+        }
+
+        // ---------- night preview ----------
+        private readonly DispatcherTimer previewTimer;
+        private bool showNightPreview;
+        private int previewDay;
+        private NightPreview preview;
+        private IReadOnlyList<PreviewStep> previewSteps = Array.Empty<PreviewStep>();
+        private IReadOnlyList<string> previewNotes = Array.Empty<string>();
+        private string previewTitle = "", previewSummary = "";
+
+        public ICommand ToggleNightPreviewCommand { get; }
+        public ICommand RefreshPreviewCommand { get; }
+
+        /// <summary>The right-hand box of the Targets tab shows how the night would run for the ticked targets instead of the selected target.</summary>
+        public bool ShowNightPreview {
+            get => showNightPreview;
+            set { showNightPreview = value; RaisePropertyChanged(); RaisePropertyChanged(nameof(ShowTargetDetails)); if (value) { RefreshPreview(); } }
+        }
+        public bool ShowTargetDetails => !showNightPreview;
+        /// <summary>0 tonight (or the coming night), 1 the night after.</summary>
+        public int PreviewDay { get => previewDay; set { previewDay = Math.Max(0, Math.Min(1, value)); RaisePropertyChanged(); RefreshPreview(); } }
+        public NightPreview Preview { get => preview; private set { preview = value; RaisePropertyChanged(); } }
+        public IReadOnlyList<PreviewStep> PreviewSteps { get => previewSteps; private set { previewSteps = value; RaisePropertyChanged(); } }
+        public IReadOnlyList<string> PreviewNotes { get => previewNotes; private set { previewNotes = value; RaisePropertyChanged(); RaisePropertyChanged(nameof(HasPreviewNotes)); } }
+        public bool HasPreviewNotes => previewNotes.Count > 0;
+        public string PreviewTitle { get => previewTitle; private set { previewTitle = value; RaisePropertyChanged(); } }
+        public string PreviewSummary { get => previewSummary; private set { previewSummary = value; RaisePropertyChanged(); } }
+        public string PreviewFootnote => $"An estimate with the planner's own rules: it allows {NightPreview.Duration(NightPreview.DefaultSetup)} per target to slew, center and guide, and about {NightPreview.FrameOverhead.TotalSeconds:0} s per frame. Weather, an unsafe signal, autofocus and meridian flips are not known. Progress already taken is counted.";
+
+        // the site, time zone and clock of the preview: the NINA profile and this PC, unless a test sets them
+        internal Site? PreviewSite;
+        internal Func<DateTime, DateTime> PreviewToUtc;
+        internal Func<DateTime> PreviewNow;
+
+        private void SchedulePreview() {
+            if (!showNightPreview) { return; }
+            previewTimer.Stop();
+            previewTimer.Start();
+        }
+
+        private void RefreshPreview() {
+            previewTimer.Stop();
+            try {
+                var site = PreviewSite ?? planner.Site;
+                var now = PreviewNow?.Invoke() ?? DateTime.Now;
+                var toUtc = PreviewToUtc ?? (l => l.ToUniversalTime());
+                var night = NightPlan.For(site, now, toUtc);
+                DateTime? fromNow = now;
+                if (night.Dawn is DateTime dawn && now >= dawn) { night = NightPlan.For(site, night.NightStart.AddDays(1), toUtc); fromNow = null; }
+                if (previewDay == 1) { night = NightPlan.For(site, night.NightStart.AddDays(1), toUtc); fromNow = null; }
+                var selector = new TargetSelector(site, Options) { ToUtc = toUtc };
+                var p = NightPreview.Build(Targets, selector, night, fromNow);
+                Preview = p;
+                PreviewTitle = $"Night of {night.NightStart:ddd yyyy-MM-dd}" + (p.FromNow ? " · from now" : "");
+                PreviewSummary = p.Runs.Count == 0
+                    ? (p.HasTargets ? "No target can be imaged in this night." : "No ticked target with exposures.")
+                    : $"≈ {NightPreview.Duration(p.Imaging)} of imaging in {NightPreview.Duration(p.Dark)} of darkness · idle {NightPreview.Duration(p.Idle)}";
+                PreviewSteps = BuildSteps(p);
+                PreviewNotes = p.Notes.Select(n => $"⚠ {n.Target.Name} {n.Text}.").Distinct().ToList();
+            } catch (Exception ex) {
+                Logger.Error(ex);
+                PreviewTitle = "The preview could not be worked out.";
+                PreviewSteps = Array.Empty<PreviewStep>();
+                PreviewNotes = Array.Empty<string>();
+            }
+            RaisePropertyChanged(nameof(PreviewFootnote));
+        }
+
+        private IReadOnlyList<PreviewStep> BuildSteps(NightPreview p) {
+            Brush BrushOf(PlannerTarget t) {
+                var b = new SolidColorBrush(NightTimeline.ColorOf(Targets.IndexOf(t)));
+                b.Freeze();
+                return b;
+            }
+            var steps = new List<(DateTime At, PreviewStep Step)>();
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            steps.Add((p.Begin.AddTicks(-1), new PreviewStep(p.Begin.ToString("HH:mm", inv), "1 Begin", p.FromNow ? "from now, when it is safe" : "when it is dark and safe", PlannerBrushes.Safe)));
+            foreach (var w in p.Waits) {
+                steps.Add((w.From, new PreviewStep(w.From.ToString("HH:mm", inv), "Waiting for " + w.Next.Name, $"until {w.To:HH:mm} ({NightPreview.Duration(w.To - w.From)})", PlannerBrushes.Muted)));
+            }
+            foreach (var r in p.Runs) {
+                var detail = $"{r.Start:HH:mm} to {r.End:HH:mm} · {r.Frames} frames · {NightPreview.Duration(r.End - r.Start)}\n{r.Why}\n{r.Ended}";
+                steps.Add((r.Start, new PreviewStep(r.Start.ToString("HH:mm", inv), $"{Targets.IndexOf(r.Target) + 1} {r.Target.Name}", detail, BrushOf(r.Target))));
+            }
+            var ordered = steps.OrderBy(s => s.At).Select(s => s.Step).ToList();
+            if (p.Runs.Count > 0) {
+                var end = p.Runs.Max(r => r.End);
+                var atDawn = end >= p.DarkTo.AddMinutes(-15);
+                ordered.Add(new PreviewStep(end.ToString("HH:mm", inv), "4 End", atDawn ? "at dawn" : "nothing more to image tonight", PlannerBrushes.Unsafe));
+            }
+            return ordered;
         }
 
         private int selectedPlannerTab;
@@ -473,6 +573,7 @@ namespace NINA.ObservatoryPlanner.UI {
         private void RaiseTargets() {
             RaisePropertyChanged(nameof(NextTarget));
             RaiseDetail();
+            SchedulePreview();
         }
 
         // ---------- equipment & safety ----------

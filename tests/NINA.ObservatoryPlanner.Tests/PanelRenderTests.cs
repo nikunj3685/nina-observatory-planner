@@ -60,6 +60,59 @@ namespace NINA.ObservatoryPlanner.Tests {
             }
         }
 
+        /// <summary>The Targets tab with the Night preview open, for a December night at 45.5° N (pictures only).</summary>
+        [Test]
+        public void Render_the_night_preview() {
+            var folder = Environment.GetEnvironmentVariable("OP_RENDER_DIR") ?? Path.Combine(Path.GetTempPath(), "op-render");
+            Directory.CreateDirectory(folder);
+            var root = Path.Combine(Path.GetTempPath(), "op-render-" + Guid.NewGuid().ToString("N"));
+            var app = Application.Current ?? new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+            Theme(app.Resources);
+            try {
+                var planner = new PlannerService(null, root);
+                planner.Options.PanelTextSize = 12;
+                PlannerTarget Make(string name, double ra, double dec, string[] filters, int count, double exposure, int done = 0) {
+                    var t = planner.NewTarget(name);
+                    t.RaHours = ra; t.DecDegrees = dec;
+                    t.Exposures.Clear();
+                    foreach (var f in filters) { t.Exposures.Add(new PlannerExposure { Filter = f, ExposureTime = exposure, Count = count, Done = done }); }
+                    planner.Targets.Add(t);
+                    return t;
+                }
+                var a = Make("NGC 1499 Panel 1", 3.955, 36.29, new[] { "Ha", "SII", "OIII" }, 40, 300);
+                a.End = new TimeConstraint { Enabled = true, By = ConstraintBy.Time, Time = new TimeSpan(0, 13, 0) };
+                var b = Make("M 33", 1.564, 30.66, new[] { "L" }, 90, 120);
+                b.Start = new TimeConstraint { Enabled = true, By = ConstraintBy.Altitude, Altitude = 40 };
+                var c = Make("Sh2 170", 23.93, 60.5, new[] { "Ha" }, 60, 300);
+                Make("IC 443", 6.28, 22.8, new[] { "Ha" }, 30, 300);
+                Make("Barnard 175", 22.33, 58.93, new[] { "Ha" }, 100, 300, done: 100);
+                Make("Southern test target", 12, -75, new[] { "L" }, 20, 120);
+
+                var vm = new PlannerDockableVM(new Mock<IProfileService>().Object, planner) {
+                    PreviewSite = new Site(45.38, -74.11), PreviewToUtc = l => l.AddHours(5), PreviewNow = () => new DateTime(2026, 12, 10, 15, 0, 0)
+                };
+                vm.SelectedTarget = a;
+                vm.SelectedPlannerTab = 0;
+                vm.ShowNightPreview = true;
+                var template = (DataTemplate)new PlannerView()["NINA.ObservatoryPlanner.UI.PlannerDockableVM_Dockable"];
+                foreach (var (w, h) in new[] { (500, 900), (820, 900), (1200, 900) }) {
+                    Save(Path.Combine(folder, $"preview-{w}.png"), vm, template, w, h);
+                }
+                // eight targets in a tall dock: the list must not show a scrollbar it does not need
+                Make("Extra 7", 5, 10, new[] { "L" }, 10, 120);
+                Make("Extra 8", 7, 10, new[] { "L" }, 10, 120);
+                Save(Path.Combine(folder, "eight-preview.png"), vm, template, 1100, 990);
+                var plain = new PlannerDockableVM(new Mock<IProfileService>().Object, planner);
+                plain.SelectedTarget = a;
+                Save(Path.Combine(folder, "eight-details.png"), plain, template, 1100, 990);
+                TestContext.WriteLine(vm.PreviewSummary);
+                foreach (var s in vm.PreviewSteps) { TestContext.WriteLine($"{s.Time} {s.Title} | {s.Detail.Replace("\n", " / ")}"); }
+                foreach (var n in vm.PreviewNotes) { TestContext.WriteLine(n); }
+            } finally {
+                try { Directory.Delete(root, true); } catch (IOException) { }
+            }
+        }
+
         /// <summary>
         /// Writes the example pictures of the Info guide (UI/Images/info-*.png in the plugin) from the real panel template.
         /// Run it by hand after changing the panel, then rebuild the plugin.

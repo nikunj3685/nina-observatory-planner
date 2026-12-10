@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **New: Night preview** in the Targets tab (the Night preview button next to TARGETS). It shows how the night would run for the ticked targets: a timeline with one bar per target (pale where its window is open, solid where it is imaged), the steps in order (waits, each target from when to when, 4 End) and warnings for targets that cannot run or cannot finish tonight. It plays the planner's own choice forward on copies of the targets, so it does not change any progress, for tonight or the next night. An estimate: it allows 3 minutes per target for slew, centering and guiding and about 10 seconds per frame.
+- **Fix: the target list showed a scrollbar with nothing to scroll** when the Targets tab was taller than the target details (the list was measured at the shorter height). Done without tying the list to the tab's scroll height, which made the panel flash while it was resized.
+- **Info guide corrected:** a target higher in the list that opens while another target is being imaged waits until that one is finished (it does not take over after every frame).
+- **Fix: an End/Start before the meridian jumped to after it once OK was pressed.** Target Settings did not save which side of the meridian the value was on, so after OK and reopening the popup (or when the planner ran) an altitude-locked End set to 21:50 became 00:13. The side is now saved with the target.
+
 ## 1.2.0.0
 
 Everything since 1.1.2.0: the custom horizon in the Planning tools, Start at / End at judged by clock time, a fix for the meridian side, the Targets tab filling the panel height, and updated documentation.

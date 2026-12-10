@@ -268,6 +268,8 @@ namespace NINA.ObservatoryPlanner.UI {
         public const double MinSideHeight = 180;
 
         private bool side;
+        private double arrangedHeight;
+        private double usedFill;
 
         public bool Side => side;
 
@@ -281,7 +283,11 @@ namespace NINA.ObservatoryPlanner.UI {
             if (side) {
                 details.Measure(new Size(available.Width - ListWidth - Gap, double.PositiveInfinity));
                 var height = Math.Max(details.DesiredSize.Height, MinSideHeight);
-                list.Measure(new Size(ListWidth, height));
+                // The list is measured at the height it was last arranged at (the tab can be taller than the details): measured shorter and
+                // arranged taller, its scroller would keep a scrollbar with nothing to scroll. This does not change the size the panel asks for,
+                // so it cannot feed back into the tab's height.
+                usedFill = Math.Max(height, arrangedHeight);
+                list.Measure(new Size(ListWidth, usedFill));
                 return new Size(available.Width, height);
             }
             list.Measure(new Size(available.Width, double.PositiveInfinity));
@@ -295,6 +301,9 @@ namespace NINA.ObservatoryPlanner.UI {
             var list = InternalChildren[0];
             var details = InternalChildren[1];
             if (side) {
+                arrangedHeight = final.Height;
+                var content = Math.Max(details.DesiredSize.Height, MinSideHeight);
+                if (Math.Abs(Math.Max(final.Height, content) - usedFill) > 0.5) { InvalidateMeasure(); }
                 list.Arrange(new Rect(0, 0, ListWidth, final.Height));
                 details.Arrange(new Rect(ListWidth + Gap, 0, Math.Max(0, final.Width - ListWidth - Gap), final.Height));
             } else {
