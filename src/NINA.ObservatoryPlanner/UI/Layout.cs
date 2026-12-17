@@ -270,6 +270,7 @@ namespace NINA.ObservatoryPlanner.UI {
         private bool side;
         private double arrangedHeight;
         private double usedFill;
+        private double contentHeight;
 
         public bool Side => side;
 
@@ -286,7 +287,10 @@ namespace NINA.ObservatoryPlanner.UI {
                 // The list is measured at the height it was last arranged at (the tab can be taller than the details): measured shorter and
                 // arranged taller, its scroller would keep a scrollbar with nothing to scroll. This does not change the size the panel asks for,
                 // so it cannot feed back into the tab's height.
+                contentHeight = height;
                 usedFill = Math.Max(height, arrangedHeight);
+                // the details are measured again at the tab height when it is taller: a FillHeightBox in them (the Night preview) fills it and scrolls inside
+                if (usedFill > details.DesiredSize.Height + 0.5) { details.Measure(new Size(available.Width - ListWidth - Gap, usedFill)); }
                 list.Measure(new Size(ListWidth, usedFill));
                 return new Size(available.Width, height);
             }
@@ -302,8 +306,7 @@ namespace NINA.ObservatoryPlanner.UI {
             var details = InternalChildren[1];
             if (side) {
                 arrangedHeight = final.Height;
-                var content = Math.Max(details.DesiredSize.Height, MinSideHeight);
-                if (Math.Abs(Math.Max(final.Height, content) - usedFill) > 0.5) { InvalidateMeasure(); }
+                if (Math.Abs(Math.Max(final.Height, contentHeight) - usedFill) > 0.5) { InvalidateMeasure(); }
                 list.Arrange(new Rect(0, 0, ListWidth, final.Height));
                 details.Arrange(new Rect(ListWidth + Gap, 0, Math.Max(0, final.Width - ListWidth - Gap), final.Height));
             } else {
@@ -312,6 +315,27 @@ namespace NINA.ObservatoryPlanner.UI {
                 var top = list.DesiredSize.Height + Gap;
                 details.Arrange(new Rect(0, top, final.Width, Math.Max(details.DesiredSize.Height, final.Height - top)));
             }
+            return final;
+        }
+    }
+
+    /// <summary>
+    /// Asks for no height while its parent offers unlimited height, and fills the height it is given: what is inside scrolls instead of
+    /// making the box taller. The Night preview sits in one, so it keeps the height of the target details and its steps scroll.
+    /// </summary>
+    public class FillHeightBox : Decorator {
+        protected override Size MeasureOverride(Size available) {
+            if (Child == null) { return new Size(); }
+            if (double.IsInfinity(available.Height)) {
+                Child.Measure(new Size(available.Width, 0));
+                return new Size(Child.DesiredSize.Width, 0);
+            }
+            Child.Measure(available);
+            return new Size(Child.DesiredSize.Width, available.Height);
+        }
+
+        protected override Size ArrangeOverride(Size final) {
+            Child?.Arrange(new Rect(final));
             return final;
         }
     }

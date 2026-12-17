@@ -51,6 +51,7 @@ namespace NINA.ObservatoryPlanner.Nina {
         private async Task RunStandalone(ISequenceItem item, CancellationToken token, bool protect = false) {
             standalone = item;
             standaloneProtected = protect;
+            using var announce = Announce(item, null);
             try {
                 await item.Run(progress, token);
             } catch (OperationCanceledException) when (token.IsCancellationRequested) {
@@ -160,6 +161,7 @@ namespace NINA.ObservatoryPlanner.Nina {
             }
             if (kind == StageKind.Begin) { planner.OnBeginStarting(); }
             using var parkGuard = kind == StageKind.End ? new ParkGuard(stage, planner) : null;
+            using var announce = Announce(stage, null);
             try {
                 await stage.Run(progress, token);
             } finally {
@@ -430,6 +432,7 @@ namespace NINA.ObservatoryPlanner.Nina {
 
             planner.TakeGuideStarGaveUp();
             await Ui.Run(() => container.Add(dso));
+            using var announce = Announce(dso, target.Name);
             try {
                 await dso.Run(progress, token);
             } finally {

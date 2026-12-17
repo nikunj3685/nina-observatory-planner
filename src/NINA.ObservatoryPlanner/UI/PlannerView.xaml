@@ -1023,6 +1023,7 @@
                                           </Grid>
 
                                             <!--  ===== Night preview: how the night runs for the ticked targets =====  -->
+                                            <local:FillHeightBox>
                                             <DockPanel Visibility="{Binding ShowNightPreview, Converter={StaticResource OP_BoolVisible}}">
                                                 <DockPanel Margin="0,0,0,8" DockPanel.Dock="Top">
                                                     <Button Margin="8,0,0,0" Command="{Binding RefreshPreviewCommand}" Content="Refresh" DockPanel.Dock="Right" Style="{StaticResource OP_Small}" ToolTip="Work the preview out again" />
@@ -1035,15 +1036,10 @@
                                                 <TextBlock Margin="0,0,0,2" DockPanel.Dock="Top" FontSize="14" FontWeight="SemiBold" Text="{Binding PreviewTitle}" TextWrapping="Wrap" />
                                                 <TextBlock Margin="0,0,0,6" DockPanel.Dock="Top" Opacity="0.85" Text="{Binding PreviewSummary}" TextWrapping="Wrap" />
                                                 <TextBlock Margin="0,10,0,0" DockPanel.Dock="Bottom" FontSize="11" Opacity="0.6" Text="{Binding PreviewFootnote}" TextWrapping="Wrap" />
-                                                <ItemsControl Margin="0,8,0,0" DockPanel.Dock="Bottom" ItemsSource="{Binding PreviewNotes}" Visibility="{Binding HasPreviewNotes, Converter={StaticResource OP_BoolVisible}}">
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <TextBlock Margin="0,2,0,0" Foreground="{StaticResource OP_Accent}" Text="{Binding}" TextWrapping="Wrap" />
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
                                                 <local:NightTimeline Margin="0,0,0,10" Foreground="{DynamicResource PrimaryBrush}" DockPanel.Dock="Top" Preview="{Binding Preview}" />
                                                 <TextBlock Margin="0,0,0,4" DockPanel.Dock="Top" Style="{StaticResource OP_Label}" Text="HOW THE NIGHT RUNS" />
+                                                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                                                <StackPanel>
                                                 <ItemsControl ItemsSource="{Binding PreviewSteps}">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
@@ -1063,7 +1059,17 @@
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
+                                                <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding PreviewNotes}" Visibility="{Binding HasPreviewNotes, Converter={StaticResource OP_BoolVisible}}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Margin="0,2,0,0" Foreground="{StaticResource OP_Accent}" Text="{Binding}" TextWrapping="Wrap" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                </StackPanel>
+                                                </ScrollViewer>
                                             </DockPanel>
+                                            </local:FillHeightBox>
                                         </Grid>
                                     </Border>
                                 </local:SideBySidePanel>
