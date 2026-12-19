@@ -77,6 +77,26 @@ namespace NINA.ObservatoryPlanner.UI {
         public void Refresh() { Raise(nameof(IsChecked)); Raise(nameof(Locked)); Raise(nameof(Note)); }
     }
 
+    /// <summary>The plugin logo (dome, gauge arc, stars) as a single-colour shape, so NINA can paint it white when the panel is shown and grey when it is not, like its other toolbar icons.</summary>
+    internal static class PlannerIcon {
+        public static GeometryGroup Create() {
+            var group = new GeometryGroup { FillRule = FillRule.Nonzero };
+            // gauge arc (a filled band, 512-unit logo coordinates)
+            group.Children.Add(Geometry.Parse("F1 M 96,273 A 169,169 0 0 1 415,273 L 400.4,278.4 A 153,153 0 0 0 111.6,278.4 Z"));
+            group.Children.Add(Dot(342, 182, 22));
+            group.Children.Add(Dot(130, 120, 8));
+            group.Children.Add(Dot(380, 105, 7));
+            group.Children.Add(Dot(420, 190, 6));
+            // dome with its slit cut out, and the base bar
+            group.Children.Add(Geometry.Parse("F0 M 157,437 L 157,400 A 100,100 0 0 1 357,400 L 357,437 Z M 240,312 L 240,398 L 273,398 L 273,312 Z"));
+            group.Children.Add(Geometry.Parse("F1 M 136,436 L 377,436 L 377,453 L 136,453 Z"));
+            group.Freeze();
+            return group;
+        }
+
+        private static Geometry Dot(double x, double y, double r) => new EllipseGeometry(new Point(x, y), r, r);
+    }
+
     /// <summary>The Observatory Planner panel (Imaging tab, can float in its own window).</summary>
     [Export(typeof(IDockableVM))]
     public class PlannerDockableVM : DockableVM {
@@ -93,7 +113,7 @@ namespace NINA.ObservatoryPlanner.UI {
             this.planner = planner;
             workflows = planner.Workflows;
             Title = "Observatory Planner";
-            if (Application.Current?.TryFindResource("TelescopeSVG") is GeometryGroup icon) { ImageGeometry = icon; }
+            ImageGeometry = PlannerIcon.Create();
 
             GapMountChoices = new[] { new Choice(GapMountAction.KeepTracking, "Keep tracking"), new Choice(GapMountAction.StopTrackingAndPark, "Stop tracking and Park"), new Choice(GapMountAction.StopTrackingAndFindHome, "Stop tracking and Find home") };
             BinningChoices = new[] { "1x1", "2x2", "3x3", "4x4" };
@@ -546,8 +566,8 @@ namespace NINA.ObservatoryPlanner.UI {
                     t.IsCalibrationOnly ? "Calibration: no slew, no guiding"
                         : Options.Stage2Handler == Stage2Handler.AdvancedSequencer ? "Stage 2 in the sequencer"
                         : t.OnStart switch { OnStartAction.SlewAndCenter => "Slew and center", OnStartAction.SlewOnly => "Slew only", _ => "Stays where it is" },
-                    t.Start.Enabled ? "starts at " + Constraint(t.Start) : WithDomeMode ? "starts when the dome is open" : WithSafety ? "starts when safe" : "starts when dark",
-                    t.End.Enabled ? "ends at " + Constraint(t.End) : WithDomeMode ? "runs until the dome closes" : WithSafety ? "runs until unsafe" : "runs until dawn"
+                    t.Start.Enabled ? "starts at " + Constraint(t, t.Start, isStart: true) : WithDomeMode ? "starts when the dome is open" : WithSafety ? "starts when safe" : "starts when dark",
+                    t.End.Enabled ? "ends at " + Constraint(t, t.End, isStart: false) : WithDomeMode ? "runs until the dome closes" : WithSafety ? "runs until unsafe" : "runs until dawn"
                 };
                 if (!t.IsCalibrationOnly && Options.Stage2Handler == Stage2Handler.Planner) { chips.Add(t.GuideOnStart ? "guided" : "not guided"); }
                 // without a rotator in NINA's profile the rotation is not used: 2 Start of target only slews and centers
@@ -556,7 +576,20 @@ namespace NINA.ObservatoryPlanner.UI {
             }
         }
 
-        private static string Constraint(TimeConstraint c) => c.By == ConstraintBy.Altitude ? $"{c.Altitude:0.#}° altitude" : c.Time.ToString(@"hh\:mm");
+        /// <summary>A start / end chip with both the clock time and the altitude, for example "18:55 · 52° altitude" (the other one is worked out for tonight).</summary>
+        private string Constraint(PlannerTarget t, TimeConstraint c, bool isStart) {
+            var typed = c.By == ConstraintBy.Altitude ? $"{c.Altitude:0.#}° altitude" : c.Time.ToString(@"hh\:mm");
+            try {
+                var selector = new TargetSelector(PreviewSite ?? planner.Site, Options) { ToUtc = PreviewToUtc ?? (l => l.ToUniversalTime()) };
+                var now = PreviewNow?.Invoke() ?? DateTime.Now;
+                if (selector.ConstraintTime(t, c, isStart, now) is not DateTime at) { return typed; }
+                return c.By == ConstraintBy.Altitude
+                    ? $"{at:HH:mm} · {c.Altitude:0.#}° altitude"
+                    : $"{at:HH:mm} · {selector.Altitude(t, at):0.#}° altitude";
+            } catch (Exception) {
+                return typed;
+            }
+        }
 
         public string RemainingText => SelectedTarget == null ? "" : $"{SelectedTarget.DoneFrames} of {SelectedTarget.TotalFrames} frames · {SelectedTarget.HoursRemaining:0.0} h remaining";
 

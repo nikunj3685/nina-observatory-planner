@@ -131,7 +131,7 @@ namespace NINA.ObservatoryPlanner.Tests {
             var template = (DataTemplate)new PlannerView()["NINA.ObservatoryPlanner.UI.PlannerDockableVM_Dockable"];
             var w = new Window { Content = new ContentControl { Content = vm, ContentTemplate = template }, Width = 1200, Height = 900 };
             vm.SelectedTarget.Should().NotBeNull();
-            vm.TargetChips.Should().Contain("ends at 30° altitude");
+            vm.TargetChips.Should().Contain(c => c.StartsWith("ends at ") && c.EndsWith(" · 30° altitude") || c == "ends at 30° altitude");
             vm.NextTarget.Should().BeSameAs(planner.Targets[0]);
             foreach (var tab in new[] { 0, 1, 2, 3 }) {
                 vm.SelectedPlannerTab = tab;

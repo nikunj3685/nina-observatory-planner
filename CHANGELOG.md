@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The start and end chips show both the time and the altitude.** In the exposure section a chip now reads for example starts at 18:55 · 52° altitude and ends at 03:12 · 74° altitude, whichever of the two you typed (the other is worked out for tonight; when the target never reaches the altitude tonight only what you typed is shown).
+- **The Imaging tab icon is now the plugin logo** (dome, gauge arc and stars) instead of the telescope. It is a single-colour shape, so NINA paints it like its other toolbar icons.
 - **Night preview keeps the size of the target details:** the target list and its buttons stay where they are, and only the steps and warnings of the preview scroll (before, a long preview made the whole tab taller and scrolled it).
 - **The Night preview uses the Night setting** (the Sun limit chosen in ⚙ Options › Weather, for example Nautical Dawn / Dusk −12°) to find the start and end of the night, whether its box is ticked or not. 1 Begin in the preview is at the start of that night (for example 17:24 at −12°), not at sunset. The steps end with 4 End and a Night ends row (for example 06:14) that says how much time is free when the targets finish, or their windows close, before the night ends.
 - **New: the panel says what the planner is doing.** The line under the stages now names the instruction that is running (Slewing to M 33, Centering M 33, Cooling the camera, Parking the mount, Autofocusing, and so on; an instruction without a wording shows its own name), in 1 Begin, 2 Start of target, 3 triggers, 4 End and the steps between targets. While imaging it reads like M 33: OIII 300 s, exposure 76 of 200.
