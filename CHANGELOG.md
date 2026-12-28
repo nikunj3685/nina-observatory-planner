@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0.0
 
 - **The start and end chips show both the time and the altitude.** In the exposure section a chip now reads for example starts at 18:55 · 52° altitude and ends at 03:12 · 74° altitude, whichever of the two you typed (the other is worked out for tonight; when the target never reaches the altitude tonight only what you typed is shown).
 - **The Imaging tab icon is now the plugin logo** (dome, gauge arc and stars) instead of the telescope. It is a single-colour shape, so NINA paints it like its other toolbar icons.
